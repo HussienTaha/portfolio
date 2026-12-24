@@ -257,7 +257,7 @@
     return `
       <section class="preview-section prose-docs" style="padding:40px 24px;max-width:680px;margin:0 auto">
         <h1 style="font-size:28px">Hussein Taha — Portfolio</h1>
-        <p>Full Stack Developer based in ${PROFILE.location}. Building scalable web apps with TypeScript, React, Next.js and NestJS.</p>
+        <p>Full Stack Developer based in ${PROFILE.location} with 3 years of experience in tech. Building scalable web apps with TypeScript, React, Next.js and NestJS, relational &amp; non-relational databases, and AI-assisted development.</p>
         <h2>Run locally</h2>
         <div class="codecard"><span class="cmd-prompt">$</span> npm install
 <span class="cmd-prompt">$</span> npm run dev</div>
@@ -344,7 +344,7 @@ export default function Team() {
     <section id="about" className="about">
       <h2>About me</h2>
       <p>
-        Results-driven Full Stack Developer with one year of professional experience in the Information Systems Branch of the Egyptian Naval Forces, complemented by freelance work. Specializing in building scalable web applications, robust APIs, and responsive user interfaces. I care about clean code and high-performance solutions.
+        Results-driven Full Stack Developer with 3 years of experience in tech, including professional experience in the Information Systems Branch of the Egyptian Naval Forces and end-to-end freelance delivery. I build scalable web applications, robust APIs, and responsive interfaces with relational and non-relational databases — and I work effectively with AI coding agents while owning architecture and code quality.
       </p>
       <ul className="chips">
         {dev.stack.map((tech) => (
@@ -1235,10 +1235,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         </div>
         <h2 id="highlights">Highlights</h2>
         <ul>
-          <li>Full Stack Developer — TypeScript, React, Next.js, NestJS.</li>
-          <li>1 year professional experience (Information Systems Branch, Egyptian Naval Forces) + freelance: end-to-end apps, REST & GraphQL APIs.</li>
+          <li>Full Stack Developer — TypeScript, React, Next.js, NestJS, with AI-assisted development.</li>
+          <li>3 years in tech: professional experience (Information Systems Branch, Egyptian Naval Forces) + freelance end-to-end apps, REST & GraphQL APIs, real-time features.</li>
           <li>B.Sc. Software Engineering, Assiut University (2025, Very Good).</li>
-          <li>Databases: MongoDB, MySQL, PostgreSQL.</li>
+          <li>Databases: relational (PostgreSQL, MySQL) and non-relational (MongoDB).</li>
         </ul>
         <h2 id="preview">Preview</h2>
         <div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;height:560px">
@@ -1547,7 +1547,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
             <span class="hero-eyebrow">👋 Hello, I'm</span>
             <h1 class="hero-name"><span class="grad">${PROFILE.name}</span></h1>
             <h2 class="hero-title">I'm a <span class="type" id="role-type">${PROFILE.title}</span><span class="type-caret"></span></h2>
-            <p class="hero-desc">I build scalable web apps, robust APIs and clean, responsive interfaces with TypeScript, React, Next.js and NestJS — based in ${PROFILE.location}.</p>
+            <p class="hero-desc">I build scalable web apps, robust APIs and clean, responsive interfaces with TypeScript, React, Next.js and NestJS — relational &amp; non-relational databases, real-time features, and AI-assisted development. Based in ${PROFILE.location}.</p>
             <div class="hero-cta">
               <a class="btn-primary" data-scroll="projects" href="#">View my work →</a>
               <a class="btn-outline" href="${RESUME_URL}" download>Download CV</a>
@@ -1560,11 +1560,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           </div>
         </div>
         <div class="hero-stats reveal">
-          <div class="hero-stat"><div class="num">${REPOS.length}+</div><div class="lbl">Repositories</div></div>
-          <div class="hero-stat"><div class="num">${PROFILE.followers}</div><div class="lbl">GitHub followers</div></div>
-          <div class="hero-stat"><div class="num">3+</div><div class="lbl">Years freelance</div></div>
+          <div class="hero-stat"><div class="num">${REPOS.length}+</div><div class="lbl">Projects</div></div>
+          <div class="hero-stat"><div class="num">3+</div><div class="lbl">Years in tech</div></div>
           <div class="hero-stat"><div class="num">1+</div><div class="lbl">Year professional</div></div>
-          <div class="hero-stat"><div class="num">5</div><div class="lbl">Languages</div></div>
+          <div class="hero-stat"><div class="num">5</div><div class="lbl">Programming languages</div></div>
         </div>
         <a class="scroll-cue" data-scroll="about" href="#" aria-label="Scroll to about"><span></span></a>
       </section>
@@ -1599,7 +1598,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           <div class="bento-card b-stack">
             <div class="bento-ico">🧩</div>
             <h4>Core stack</h4>
-            <div class="bento-chips">${["TypeScript", "React", "Next.js", "NestJS", "Node.js", "MongoDB", "Tailwind CSS"]
+            <div class="bento-chips">${["TypeScript", "React", "Next.js", "NestJS", "Node.js", "PostgreSQL", "MongoDB", "Tailwind CSS", "AI Coding Agents"]
               .map((t) => `<span class="chip">${t}</span>`)
               .join("")}</div>
           </div>
@@ -1696,6 +1695,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           <div class="contact-methods">
             <a class="contact-method" href="mailto:${PROFILE.email}"><div class="k">Email</div><div class="v">${PROFILE.email}</div></a>
             <a class="contact-method" href="tel:${PROFILE.phone.replace(/\s/g, "")}"><div class="k">Phone</div><div class="v">${PROFILE.phone}</div></a>
+            <a class="contact-method" href="https://wa.me/${PROFILE.phone.replace(/[^0-9]/g, "")}" target="_blank" rel="noreferrer"><div class="k">WhatsApp</div><div class="v">Chat with me</div></a>
             <a class="contact-method" href="${PROFILE.github}" target="_blank" rel="noreferrer"><div class="k">GitHub</div><div class="v">@${PROFILE.githubUser}</div></a>
             <a class="contact-method" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer"><div class="k">LinkedIn</div><div class="v">hussien-taha</div></a>
           </div>
@@ -1784,6 +1784,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     "Full Stack Developer",
     "React & Next.js Engineer",
     "NestJS API Builder",
+    "AI-Assisted Developer",
     "TypeScript Enthusiast",
     "Problem Solver",
   ];

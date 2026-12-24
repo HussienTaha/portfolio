@@ -79,7 +79,8 @@ const LANGUAGES = [
   { name: "English", level: "Fluent" },
 ];
 
-/* Featured projects — rendered as cards (Docs) and files (IDE) */
+/* Featured projects — rendered as cards (Docs) and files (IDE),
+   and starred in the Website mode repo grid. Strongest first. */
 const PROJECTS = [
   {
     name: "TaskFlow-jira",
@@ -87,7 +88,23 @@ const PROJECTS = [
     language: "TypeScript",
     tech: ["TypeScript", "Next.js", "NestJS"],
     description:
-      "Full-stack, real-time task management system (Jira-style) for managing tasks, teams and progress in a way that feels fast and organized.",
+      "Full-stack, real-time task & team management system (Jira-style) — boards, teams and progress tracking that feels fast and organized, built with Next.js and NestJS.",
+  },
+  {
+    name: "E-commerceApp-Nestjs",
+    repo: "E-commerceApp-Nestjs",
+    language: "TypeScript",
+    tech: ["TypeScript", "NestJS", "MongoDB", "Stripe", "AWS S3", "Redis"],
+    description:
+      "Orderaty e-commerce platform backend — JWT authentication, role-based access control, Stripe payments, AWS S3 file storage and Redis caching in a clean, modular NestJS architecture.",
+  },
+  {
+    name: "socialApp",
+    repo: "socialApp",
+    language: "TypeScript",
+    tech: ["Node.js", "Express.js", "MongoDB", "GraphQL", "Socket.IO"],
+    description:
+      "Social networking platform — accounts, posts, likes, comments and live interaction, with GraphQL APIs and Socket.IO real-time features on a modular backend.",
   },
   {
     name: "Chat_Social_App",
@@ -98,51 +115,20 @@ const PROJECTS = [
       "Real-time social chatting app: connect with friends, create groups and conversations. Real-time messaging built with Socket.IO on client and server.",
   },
   {
-    name: "E-commerceApp-Nestjs",
-    repo: "E-commerceApp-Nestjs",
-    language: "TypeScript",
-    tech: ["TypeScript", "NestJS", "REST"],
-    description: "E-commerce application powered by a NestJS back-end: auth, catalog, cart and orders.",
-  },
-  {
-    name: "Kalematy",
-    repo: "Kalematy",
-    language: "TypeScript",
-    tech: ["TypeScript", "Next.js"],
-    description: "A TypeScript web application focused on a clean, content-driven experience.",
-  },
-  {
-    name: "socialApp",
-    repo: "socialApp",
-    language: "TypeScript",
-    tech: ["TypeScript", "Node.js"],
-    description: "A social platform built with TypeScript and a modular back-end.",
-  },
-  {
-    name: "sarahaApp",
-    repo: "sarahaApp",
-    language: "JavaScript",
-    tech: ["JavaScript", "Node.js"],
-    description: "Anonymous messaging application (Saraha-style) with a simple, friendly flow.",
-  },
-  {
-    name: "LibraryManagementSystem_Backend_Node.js",
-    repo: "LibraryManagementSystem_Backend_Node.js",
-    language: "JavaScript",
-    tech: ["JavaScript", "Node.js", "Express.js"],
-    description: "Back-end for a library management system: books, members and borrowing workflows.",
-  },
-  {
     name: "FreshCart-E-commerce-App",
     repo: "FreshCart-E-commerce-App",
     language: "JavaScript",
-    tech: ["JavaScript", "REST", "CSS3"],
-    description: "E-commerce storefront with product listing, cart and checkout UI.",
+    tech: ["JavaScript", "React", "Vite", "Tailwind CSS"],
+    description:
+      "Responsive e-commerce storefront with product listing, cart, checkout UI and secure login/signup, built with React, Vite and Tailwind CSS.",
   },
 ];
 
 /* Smaller / practice repos shown compactly */
 const ARCHIVE = [
+  "Kalematy",
+  "sarahaApp",
+  "LibraryManagementSystem_Backend_Node.js",
   "nexori",
   "movies",
   "FoodDex",
@@ -152,21 +138,21 @@ const ARCHIVE = [
   "loginsystem",
 ];
 
-/* Every public GitHub repository (from info.txt), newest first.
+/* Every public GitHub repository, strongest first.
    Shown in full on the Website mode Projects section. */
 const REPOS = [
-  { name: "TaskFlow-jira", language: "TypeScript", updated: "Aug 2026", description: "Full-stack, real-time task & team management system (Jira-style), built from the ground up to keep tasks, teams and progress fast and organized." },
-  { name: "nexori", language: "JavaScript", updated: "Jul 2026", description: "A JavaScript web project." },
-  { name: "Kalematy", language: "TypeScript", updated: "May 2026", description: "A content-driven TypeScript web application." },
-  { name: "E-commerceApp-Nestjs", language: "TypeScript", updated: "Jan 2026", description: "E-commerce application powered by a NestJS back-end: auth, catalog, cart and orders." },
-  { name: "sarahaApp", language: "JavaScript", updated: "Nov 2025", description: "Anonymous messaging application (Saraha-style) with a simple, friendly flow." },
-  { name: "socialApp", language: "TypeScript", updated: "Nov 2025", description: "A social platform built with TypeScript and a modular back-end." },
+  { name: "TaskFlow-jira", language: "TypeScript", updated: "Aug 2026", description: "Full-stack, real-time task & team management system (Jira-style) — boards, teams and progress tracking with Next.js and NestJS." },
+  { name: "E-commerceApp-Nestjs", language: "TypeScript", updated: "Jan 2026", description: "Orderaty e-commerce platform backend — JWT auth, role-based access, Stripe payments, AWS S3 storage and Redis caching in a modular NestJS architecture." },
+  { name: "socialApp", language: "TypeScript", updated: "Nov 2025", description: "Social networking platform — accounts, posts, likes, comments and live interaction, with GraphQL and Socket.IO real-time features." },
   { name: "Chat_Social_App", language: "JavaScript", updated: "Nov 2025", description: "Real-time social chatting app: connect with friends, create groups and conversations — powered by Socket.IO on client and server." },
+  { name: "FreshCart-E-commerce-App", language: "JavaScript", updated: "Feb 2025", description: "Responsive e-commerce storefront with product listing, cart, checkout UI and secure login/signup — React, Vite and Tailwind CSS." },
+  { name: "Kalematy", language: "TypeScript", updated: "May 2026", description: "A content-driven TypeScript web application." },
+  { name: "sarahaApp", language: "JavaScript", updated: "Nov 2025", description: "Anonymous messaging application (Saraha-style) with a simple, friendly flow." },
   { name: "LibraryManagementSystem_Backend_Node.js", language: "JavaScript", updated: "Sep 2025", description: "Node.js back-end for a library management system: books, members and borrowing workflows." },
+  { name: "nexori", language: "JavaScript", updated: "Jul 2026", description: "A JavaScript web project." },
   { name: "movies", language: "JavaScript", updated: "Mar 2025", description: "A movie browsing app that lists and searches films from a public API." },
   { name: "FoodDex", language: "JavaScript", updated: "Feb 2025", description: "A food discovery / recipes application." },
   { name: "game-project", language: "JavaScript", updated: "Feb 2025", description: "An interactive browser game." },
-  { name: "FreshCart-E-commerce-App", language: "JavaScript", updated: "Feb 2025", description: "E-commerce storefront with product listing, cart and checkout UI." },
   { name: "crudsystem", language: "JavaScript", updated: "Dec 2024", description: "A CRUD operations system demo (create, read, update, delete)." },
   { name: "weather", language: "JavaScript", updated: "Dec 2024", description: "A weather forecast web app." },
   { name: "loginsystem", language: "HTML", updated: "Dec 2024", description: "A login / authentication UI." },
