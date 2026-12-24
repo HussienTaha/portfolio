@@ -23,7 +23,7 @@ const PROFILE = {
   logo: "logo.jfif",
   availability: "Available for work",
   summary:
-    "Results-driven Full Stack Developer with one year of professional experience in the Information Systems Branch of the Egyptian Naval Forces, complemented by freelance experience. Specializing in building scalable web applications, robust APIs, and responsive user interfaces. Proficient in TypeScript, React, Next.js (Front-End), and NestJS (Back-End), with a strong foundation in software engineering principles. Passionate about writing clean, efficient code and delivering high-quality, performance-optimized solutions.",
+    "Results-driven Full Stack Developer with one year of professional experience in the Information Systems Branch of the Egyptian Naval Forces, complemented by freelance experience. Specializing in building scalable web applications, robust APIs, and responsive user interfaces. Proficient in TypeScript, React, Next.js (Front-End), and NestJS (Back-End), with a strong foundation in software engineering principles. Passionate about writing clean, efficient code and delivering high-quality, performance-optimized solutions. Also experienced in AI-assisted development, directing AI coding agents for scaffolding, debugging and code review while owning the architecture and final code quality.",
 };
 
 const SKILLS = [
@@ -31,7 +31,7 @@ const SKILLS = [
   { key: "frontend", group: "Front-End", items: ["React", "Next.js", "HTML5", "CSS3", "SASS", "Bootstrap", "Tailwind CSS"] },
   { key: "backend", group: "Back-End", items: ["Node.js", "Express.js", "NestJS"] },
   { key: "databases", group: "Databases", items: ["MongoDB", "MySQL", "PostgreSQL"] },
-  { key: "tools", group: "Tools & Platforms", items: ["Git", "Docker", "Postman", "VS Code", "AWS", "Firebase", "CI/CD"] },
+  { key: "tools", group: "Tools & Platforms", items: ["Git", "Docker", "Postman", "VS Code", "AWS", "Firebase", "CI/CD", "AI Coding Agents"] },
 ];
 
 const EXPERIENCE = [
