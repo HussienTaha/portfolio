@@ -18,18 +18,18 @@ const PROFILE = {
   followers: 11,
   following: 9,
   achievement: "Pull Shark",
-  version: "v2025.1",
+  version: "v2026.1",
   resume: "Hussein Taha CV.pdf",
   logo: "logo.jfif",
   availability: "Available for work",
   summary:
-    "Results-driven Full Stack Developer with one year of professional experience in the Information Systems Branch of the Egyptian Naval Forces, complemented by freelance experience. Specializing in building scalable web applications, robust APIs, and responsive user interfaces. Proficient in TypeScript, React, Next.js (Front-End), and NestJS (Back-End), with a strong foundation in software engineering principles. Passionate about writing clean, efficient code and delivering high-quality, performance-optimized solutions. Also experienced in AI-assisted development, directing AI coding agents for scaffolding, debugging and code review while owning the architecture and final code quality.",
+    "Results-driven Full Stack Developer with 3 years of experience in tech, including professional experience in the Information Systems Branch of the Egyptian Naval Forces and end-to-end freelance delivery. Specializing in building scalable web applications, robust APIs, and responsive user interfaces with TypeScript, React, Next.js (Front-End), and NestJS (Back-End). Hands-on with relational (PostgreSQL, MySQL) and non-relational (MongoDB) databases, RESTful APIs, GraphQL, and real-time features. Passionate about writing clean, efficient code and delivering high-quality, performance-optimized solutions. Also experienced in AI-assisted development, directing AI coding agents for scaffolding, debugging and code review while owning the architecture and final code quality.",
 };
 
 const SKILLS = [
   { key: "languages", group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java", "C#"] },
   { key: "frontend", group: "Front-End", items: ["React", "Next.js", "HTML5", "CSS3", "SASS", "Bootstrap", "Tailwind CSS"] },
-  { key: "backend", group: "Back-End", items: ["Node.js", "Express.js", "NestJS"] },
+  { key: "backend", group: "Back-End", items: ["Node.js", "Express.js", "NestJS", "REST APIs", "GraphQL", "Socket.IO"] },
   { key: "databases", group: "Databases", items: ["MongoDB", "MySQL", "PostgreSQL"] },
   { key: "tools", group: "Tools & Platforms", items: ["Git", "Docker", "Postman", "VS Code", "AWS", "Firebase", "CI/CD", "AI Coding Agents"] },
 ];
@@ -43,7 +43,7 @@ const EXPERIENCE = [
       "Developed end-to-end web applications using TypeScript, Next.js (front-end), and NestJS (back-end).",
       "Designed and implemented RESTful APIs and GraphQL endpoints.",
       "Built responsive, accessible user interfaces using React, Next.js, Bootstrap, and Tailwind CSS.",
-      "Modeled database schemas and optimized queries using MongoDB and MySQL.",
+      "Modeled database schemas and optimized queries using MongoDB, MySQL, and PostgreSQL.",
       "Managed full project lifecycles independently, ensuring timely delivery and client satisfaction.",
     ],
   },
