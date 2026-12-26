@@ -1578,6 +1578,8 @@ kbd {
 }
 #site-root .nm-hero-copy h1 {
   position: relative;
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
   font-size: clamp(2rem, 4vw, 2.65rem);
   line-height: 1.2;
@@ -1642,8 +1644,8 @@ kbd {
 #site-root .nm-hero-skills {
   position: absolute;
   top: 50%;
-  left: -24%;
-  width: 106px;
+  left: -27%;
+  width: 118px;
   padding: 8px 10px;
   transform: translateY(-50%);
   border: 0.5px solid rgba(255, 255, 255, 0.18);
@@ -1659,8 +1661,9 @@ kbd {
 }
 #site-root .nm-hero-skills div {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px 8px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 4px;
   color: #fff;
   font-size: 0.82rem;
   font-weight: 700;
@@ -1825,6 +1828,7 @@ kbd {
 }
 #site-root .nm-skills-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 2.5rem;
   margin-top: 2rem;

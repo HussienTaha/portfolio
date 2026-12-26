@@ -1498,7 +1498,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const whatsappHref = "https://wa.me/" + PROFILE.phone.replace(/[^0-9]/g, "");
     const serviceCards = [
       ["◧", "Frontend Development"],
-      ["</>", "Backend Development"],
+      ["&lt;/&gt;", "Backend Development"],
       ["⛁", "APIs & Databases"],
       ["✦", "AI-Assisted Development"],
     ];
