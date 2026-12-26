@@ -2237,10 +2237,10 @@ kbd {
 #site-root.du-v3 .du-panel {
   /* transparent glass: the Milky Way and planets show through the card */
   background:
-    linear-gradient(160deg, rgba(16, 24, 52, .42), rgba(8, 12, 32, .34) 55%, rgba(18, 16, 44, .4));
+    linear-gradient(160deg, rgba(16, 24, 52, .26), rgba(8, 12, 32, .19) 55%, rgba(18, 16, 44, .24));
   border: 1px solid var(--du-line); border-radius: 1.4rem;
   padding: clamp(1.6rem, 4vw, 2.6rem);
-  backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.06); -webkit-backdrop-filter: blur(14px) saturate(1.06);
   box-shadow: 0 24px 60px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(220, 235, 255, .14);
   transition: transform .45s ease, border-color .45s ease, box-shadow .45s ease;
 }
@@ -2289,7 +2289,7 @@ kbd {
 #site-root.du-v3 .du-archive a {
   color: #dbeafe; text-decoration: none; font-size: .85rem; font-weight: 600;
   border: 1px solid var(--du-line); border-radius: .7rem; padding: .5rem .85rem;
-  background: rgba(18, 28, 58, .3); backdrop-filter: blur(8px); transition: all .25s;
+  background: rgba(18, 28, 58, .18); backdrop-filter: blur(8px); transition: all .25s;
 }
 #site-root.du-v3 .du-archive a:hover { border-color: var(--du-blue); box-shadow: 0 8px 22px rgba(8, 24, 64, .4); color: #fff; }
 
@@ -2303,7 +2303,7 @@ kbd {
    never through it */
 #site-root.du-v3 .du-hero::before {
   content: ""; position: absolute; inset: -3.5rem -6rem; z-index: -1; pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(3, 6, 18, .78), rgba(3, 6, 18, .42) 55%, transparent 78%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(3, 6, 18, .84), rgba(3, 6, 18, .48) 55%, transparent 78%);
 }
 #site-root.du-v3 .du-hero a, #site-root.du-v3 .du-hero button { pointer-events: auto; }
 #site-root.du-v3 .du-hero-title {
@@ -2316,10 +2316,11 @@ kbd {
    TAHA invisible. Solid colour fallback first, gradient on top. */
 #site-root.du-v3 .du-hero-title em { font-style: normal; color: #7dd3fc; }
 #site-root.du-v3 .du-hero-title em .du-letter {
-  background: linear-gradient(180deg, #ffffff, #cfe7fb 42%, #a9c8ef 74%, #c9bde8);
+  background: linear-gradient(180deg, #ffffff, #eef7ff 38%, #c4def8 72%, #d8cdf2);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 14px rgba(1, 3, 12, .8)) drop-shadow(0 0 10px rgba(140, 180, 235, .28));
+  -webkit-text-stroke: .5px rgba(240, 248, 255, .45);
+  filter: drop-shadow(0 2px 16px rgba(1, 3, 12, .95)) drop-shadow(0 0 8px rgba(170, 205, 245, .22));
 }
 #site-root.du-v3 .du-letter { display: inline-block; }
 #site-root.du-v3 .du-role {
@@ -2378,7 +2379,7 @@ kbd {
 }
 #site-root.du-v3 .du-stats div {
   border: 1px solid var(--du-line); border-radius: 1rem; padding: 1rem .6rem; text-align: center;
-  background: rgba(18, 28, 58, .3); backdrop-filter: blur(10px);
+  background: rgba(18, 28, 58, .18); backdrop-filter: blur(10px);
 }
 #site-root.du-v3 .du-stats b {
   display: block; font-size: 1.7rem; font-weight: 800; color: #fff;
@@ -2525,7 +2526,7 @@ kbd {
 #site-root.du-v3 .du-contact { justify-content: center; text-align: center; }
 #site-root.du-v3 .du-portal-panel {
   max-width: 720px;
-  background: linear-gradient(160deg, rgba(14, 22, 50, .34), rgba(20, 16, 46, .3));
+  background: linear-gradient(160deg, rgba(14, 22, 50, .22), rgba(20, 16, 46, .18));
 }
 #site-root.du-v3 .du-portal-panel .du-btn-row { justify-content: center; margin-top: 1.6rem; }
 #site-root.du-v3 .du-footer {

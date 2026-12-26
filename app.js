@@ -3436,25 +3436,31 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     new THREE.TextureLoader(loadManager).load("planets/sky-milky-way.jpg", (tex) => {
       tex.mapping = THREE.EquirectangularReflectionMapping;
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.needsUpdate = true;
       scene.background = tex;
-      scene.backgroundIntensity = 0.58;
-      scene.backgroundBlurriness = 0;
-      tex.anisotropy = 8;
+      scene.backgroundIntensity = 0.52;
+      /* gentle blur kills JPEG weave/dither in the panorama while the
+         dense star band stays clearly readable */
+      scene.backgroundBlurriness = 0.45;
       if (scene.backgroundRotation) scene.backgroundRotation.set(0.12, skyBaseY, 0.38);
     });
-    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 220);
     camera.position.set(0, 0.6, 11);
 
-    scene.add(new THREE.HemisphereLight(0xbdd3f2, 0x141024, 0.5));
+    scene.add(new THREE.HemisphereLight(0xbdd3f2, 0x141024, 0.38));
     /* one distant sun: every planet gets a real lit side and a soft
        terminator falling into night, like photography */
-    const sunLight = new THREE.DirectionalLight(0xfff2df, 2.4);
+    const sunLight = new THREE.DirectionalLight(0xfff2df, 2.9);
     sunLight.position.set(24, 12, 10);
     scene.add(sunLight);
-    const keyLight = new THREE.PointLight(0x9fc8ee, 90, 90, 1.8);
+    const keyLight = new THREE.PointLight(0x9fc8ee, 52, 90, 1.8);
     keyLight.position.set(6, 7, 8);
     scene.add(keyLight);
-    const violetLight = new THREE.PointLight(0x9a8fd0, 60, 90, 1.8);
+    const violetLight = new THREE.PointLight(0x9a8fd0, 34, 90, 1.8);
     violetLight.position.set(-8, -4, -6);
     scene.add(violetLight);
     const magentaLight = new THREE.PointLight(0xb98fc4, 30, 100, 1.9);
@@ -3520,7 +3526,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     };
     const addNebula = (x, y, z, scale, inner, outer, opacity) => {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: nebulaTexture(inner, outer), transparent: true, opacity: opacity * 0.52,
+        map: nebulaTexture(inner, outer), transparent: true, opacity: opacity * 0.36,
         depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
         rotation: Math.random() * Math.PI * 2,
       }));
@@ -3619,7 +3625,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
        clearly visible from the arrival scene */
     const milkyGlow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: nebulaTexture("rgba(191,219,254,.5)", "rgba(147,197,253,.3)"),
-      transparent: true, opacity: 0.17, depthWrite: false,
+      transparent: true, opacity: 0.09, depthWrite: false,
       blending: THREE.AdditiveBlending, fog: false, rotation: -0.62,
     }));
     milkyGlow.position.set(-4, 10, -72);
@@ -3656,10 +3662,15 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         void main(){
           float fresnel = pow(1.0 - abs(dot(vNormal, vView)), 2.2);
           float pulse = 0.5 + 0.5 * sin(uTime * 0.65);
-          vec3 deep = vec3(0.02, 0.04, 0.14);
+          vec3 deep = vec3(0.05, 0.08, 0.2);
           vec3 blue = vec3(0.16, 0.42, 0.72);
           vec3 violet = vec3(0.38, 0.32, 0.66);
-          vec3 col = mix(deep, blue, fresnel);
+          /* slow swirling surface bands so the core has a face */
+          float swirl = 0.5 + 0.5 * sin(vNormal.y * 9.0 + sin(vNormal.x * 5.0 + uTime * 0.12) * 2.2
+                        + sin(vNormal.z * 7.0 - uTime * 0.09) * 1.6);
+          float grain = 0.5 + 0.5 * sin(vNormal.x * 26.0 + vNormal.y * 18.0 + uTime * 0.05);
+          vec3 surface = mix(deep, vec3(0.1, 0.2, 0.42), swirl * 0.75 + grain * 0.18);
+          vec3 col = mix(surface, blue, fresnel);
           col = mix(col, violet, fresnel * (0.35 + 0.3 * pulse));
           col += vec3(0.35, 0.55, 0.8) * pow(fresnel, 3.0) * (0.4 + 0.25 * pulse);
           col += vec3(0.55, 0.42, 0.72) * pow(fresnel, 5.0) * (0.16 + 0.12 * pulse);
@@ -3670,7 +3681,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     core.add(coreBall);
     const coreWire = new THREE.Mesh(
       new THREE.IcosahedronGeometry(2.42, 2),
-      new THREE.MeshBasicMaterial({ color: 0x7fb2dd, wireframe: true, transparent: true, opacity: 0.15 })
+      new THREE.MeshBasicMaterial({ color: 0x7fb2dd, wireframe: true, transparent: true, opacity: 0.07 })
     );
     core.add(coreWire);
     const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -3768,7 +3779,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const planetTexture = (name) => {
       const tex = texLoader.load("planets/tex-" + name + ".jpg");
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return tex;
     };
     const ringTexture = () => {
@@ -3803,7 +3815,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
                  terminator is real: bright day side, night side dark */
               map: tex, color: tints[textureName] || 0xffffff,
               emissiveMap: tex, emissive: 0xffffff,
-              emissiveIntensity: 0.14, roughness: 0.95, metalness: 0,
+              emissiveIntensity: 0.07, roughness: 0.92, metalness: 0,
             })
           : new THREE.MeshStandardMaterial({
               color: new THREE.Color(colorHex), roughness: 0.32, metalness: 0.25,
@@ -3813,22 +3825,25 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       /* axial tilt + own slow spin speed, like a real world */
       const tilts = { earth: 0.41, mars: 0.44, saturn: 0.47, jupiter: 0.05,
         neptune: 0.49, venus: 0.05, uranus: 1.4 };
+      /* solid worlds never enter the transparency fade system:
+         registerFade toggles visibility instead of ghosting them */
+      ball.material.userData.duSolid = true;
       ball.rotation.z = tilts[textureName] || 0.18;
       ball.userData.spin = 0.05 + Math.random() * 0.05;
       group.add(ball);
       /* atmosphere rim so every world glows against the dark */
       const atmosphere = new THREE.Mesh(
-        new THREE.SphereGeometry(radius * 1.16, 40, 28),
+        new THREE.SphereGeometry(radius * 1.035, 48, 32),
         new THREE.ShaderMaterial({
-          uniforms: { uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: 0.5 } },
+          uniforms: { uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: 0.34 } },
           vertexShader: `varying vec3 vN; varying vec3 vV;
             void main(){ vN = normalize(normalMatrix * normal);
               vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz);
               gl_Position = projectionMatrix * mv; }`,
           fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec3 vN; varying vec3 vV;
-            void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0);
+            void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.6);
               gl_FragColor = vec4(uColor * f * 1.15, f * uOpacity); }`,
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide,
         })
       );
       group.add(atmosphere);
@@ -3837,16 +3852,17 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         new THREE.MeshBasicMaterial({
           color: colorHex, wireframe: true, transparent: true,
           /* barely-there over real photography, stronger on plain worlds */
-          opacity: textureName ? 0.012 : 0.08,
+          opacity: 0.05,
         })
       );
+      if (textureName) wire.visible = false;
       group.add(wire);
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({
         map: glowTexture("rgba(165,243,252,.75)", "rgba(99,102,241,.28)"),
-        transparent: true, opacity: textureName ? 0.13 : 0.28,
+        transparent: true, opacity: textureName ? 0.06 : 0.2,
         depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
       }));
-      glow.scale.set(radius * 4.6, radius * 4.6, 1);
+      glow.scale.set(radius * 3.4, radius * 3.4, 1);
       group.add(glow);
       if (withRing) {
         const ringGeo = new THREE.RingGeometry(radius * 1.35, radius * 2.25, 96, 1);
@@ -3876,8 +3892,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const m = new THREE.Mesh(
         new THREE.OctahedronGeometry(s),
         new THREE.MeshStandardMaterial({
-          color, emissive: color, emissiveIntensity: 0.32,
-          roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.92,
+          color, emissive: color, emissiveIntensity: 0.18,
+          roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.8,
         })
       );
       m.scale.y = 2.3;
@@ -3907,7 +3923,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const spire = new THREE.Mesh(
         new THREE.OctahedronGeometry(s * 0.34),
         new THREE.MeshStandardMaterial({
-          color: 0xffffff, emissive: color, emissiveIntensity: 0.45, roughness: 0.1,
+          color: 0xffffff, emissive: color, emissiveIntensity: 0.25, roughness: 0.1,
         })
       );
       spire.scale.y = 2.4;
@@ -3922,8 +3938,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const fantasyAbout = new THREE.Group();
     scene.add(fantasyAbout);
     /* crystals + isles crowning the About world (left side, clear of text) */
-    [[-11.5, 3.4, -21, 0.34], [-4.2, 3.9, -22, 0.26], [-11, -2.6, -19, 0.3],
-     [-4.6, -2.9, -21.5, 0.22], [-7.6, 4.6, -23, 0.2]].forEach(([x, y, z, s], i) => {
+    [[-11.5, 3.4, -21, 0.24], [-4.2, 3.9, -22, 0.18], [-11, -2.6, -19, 0.21],
+     [-4.6, -2.9, -21.5, 0.16], [-7.6, 4.6, -23, 0.14]].forEach(([x, y, z, s], i) => {
       fantasyAbout.add(makeCrystal(x, y, z, s, crystalColors[i % crystalColors.length]));
     });
     [[-12.2, 0.4, -24, 0.85], [-3.4, 1.6, -25, 0.65], [-10.6, -3.8, -26, 0.55]].forEach(([x, y, z, s], i) => {
@@ -3944,9 +3960,9 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     /* stray crystals + isles drifting through the whole journey */
     const fantasyJourney = new THREE.Group();
     scene.add(fantasyJourney);
-    [[-11, 4.5, -52], [11.5, -4, -63], [-12, -4.5, -84], [12, 4.8, -97],
-     [-11.5, 5, -116], [11, -5, -128]].forEach(([x, y, z], i) => {
-      fantasyJourney.add(makeCrystal(x, y, z, 0.3 + (i % 3) * 0.09, crystalColors[i % crystalColors.length]));
+    [[-13.5, 4.5, -54], [13.5, -4, -65], [-13.5, -4.5, -86], [13.5, 4.8, -99],
+     [-13.5, 5, -118], [13.5, -5, -130]].forEach(([x, y, z], i) => {
+      fantasyJourney.add(makeCrystal(x, y, z, 0.17 + (i % 3) * 0.05, crystalColors[i % crystalColors.length]));
     });
     [[12.5, 2.5, -76, 0.7], [-12.5, 2, -108, 0.8]].forEach(([x, y, z, s], i) => {
       fantasyJourney.add(makeIsle(x, y, z, s, crystalColors[(i + 4) % crystalColors.length]));
@@ -3974,6 +3990,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           emissive: 0x8a8578, emissiveIntensity: 0.1,
         })
       );
+      moon.material.userData.duSolid = true;
       const pathPts = [];
       for (let s = 0; s <= 72; s++) {
         const th = (s / 72) * Math.PI * 2;
@@ -3995,17 +4012,17 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const bgWorlds = [
       /* Saturn: a true giant looming over the arrival, high and to the
          right so it never hides behind the name or the photo orbit */
-      makePlanet(6.6, "#e7c98a", 21.5, 10, -40, true, "saturn"),
-      makePlanet(4.2, "#3b82f6", -20.5, 8, -104, false, "neptune"),
-      makePlanet(5.0, "#f59e0b", -21.5, -8.5, -126, false, "jupiter"),
-      makePlanet(3.7, "#5eead4", 20, 8.5, -142, true, "uranus"),
-      makePlanet(3.1, "#f97316", 21.5, -8.5, -68, false, "mars"),
+      makePlanet(6.8, "#e7c98a", 19, 9.5, -46, true, "saturn"),
+      makePlanet(4.0, "#3b82f6", -18, 7.5, -110, false, "neptune"),
+      makePlanet(4.8, "#f59e0b", -19, -8, -132, false, "jupiter"),
+      makePlanet(3.5, "#5eead4", 18, 8, -148, true, "uranus"),
+      makePlanet(2.9, "#f97316", 19, -8, -74, false, "mars"),
     ];
     bgWorlds.forEach((w) => {
       w.wire.visible = false;
       w.group.userData.baseY = w.group.position.y;
       /* background giants: sun-lit like everything else, faint self-light */
-      w.ball.material.emissiveIntensity = 0.26;
+      w.ball.material.emissiveIntensity = 0.16;
     });
 
     /* ---- Scene 04: skills constellation ---- */
@@ -4220,8 +4237,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         list.forEach((m) => {
           if (m.userData.__duFade) return;
           m.userData.__duFade = true;
-          if (m.uniforms && m.uniforms.uOpacity) {
-            mats.push({ m, base: 1, shader: true });
+          if (m.userData.duSolid) {
+            mats.push({ m, base: 1, solid: true });
+          } else if (m.uniforms && m.uniforms.uOpacity) {
+            mats.push({ m, base: m.uniforms.uOpacity.value, shader: true });
           } else if ("opacity" in m) {
             m.transparent = true;
             mats.push({ m, base: m.opacity });
@@ -4234,12 +4253,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     registerFade(asteroidBelt, null, -7);
     auroras.forEach((a) => registerFade(a, null, -9));
     registerFade(photoOrbit, null, -7);
-    registerFade(aboutWorld.group, -2, -27);
+    registerFade(aboutWorld.group, -1, -29);
     registerFade(fantasyAbout, -2, -27);
-    projectWorlds.forEach((w, i) => registerFade(w.group, -24 - i * 11, -39.5 - i * 11));
-    registerFade(constellation, -76, -91);
-    registerFade(timeline, -96, -108.5);
-    registerFade(portal, -110, null);
+    projectWorlds.forEach((w, i) => registerFade(w.group, -19 - i * 11, -44 - i * 11));
+    registerFade(constellation, -74, -93);
+    registerFade(timeline, -94, -110);
+    registerFade(portal, -108, null);
     const applySceneFades = (camZ) => {
       fadeGroups.forEach(({ obj, mats, fadeInZ, fadeOutZ }) => {
         let f = 1;
@@ -4247,8 +4266,9 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         if (fadeOutZ !== null && camZ < fadeOutZ) f = Math.min(f, 1 - Math.min(1, (fadeOutZ - camZ) / 5));
         obj.visible = f > 0.01;
         if (!obj.visible) return;
-        mats.forEach(({ m, base, shader }) => {
-          if (shader) m.uniforms.uOpacity.value = base * f;
+        mats.forEach(({ m, base, shader, solid }) => {
+          if (solid) m.visible = f > 0.22;
+          else if (shader) m.uniforms.uOpacity.value = base * f;
           else m.opacity = base * f;
         });
       });
@@ -4378,9 +4398,9 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         });
         coreGlow.scale.setScalar(10.4 + Math.sin(t * 0.45) * 0.6);
         milkyWay.material.opacity = 0.68 + Math.sin(t * 0.35) * 0.08;
-        milkyGlow.material.opacity = 0.16 + Math.sin(t * 0.28) * 0.04;
+        milkyGlow.material.opacity = 0.085 + Math.sin(t * 0.28) * 0.02;
         nebulae.forEach((n, i) => {
-          n.material.opacity = (i % 2 ? 0.24 : 0.28) + Math.sin(t * 0.2 + i * 1.9) * 0.05;
+          n.material.opacity = (i % 2 ? 0.13 : 0.16) + Math.sin(t * 0.2 + i * 1.9) * 0.03;
           n.material.rotation = Math.sin(t * 0.03 + i) * 0.1;
         });
         bgWorlds.forEach((w, i) => {
