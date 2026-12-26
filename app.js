@@ -3011,27 +3011,11 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     { src: PROFILE.logo, label: "Beach portrait · 10 of 10", short: "Portrait" },
   ];
   const duPlanetColors = ["#d8a37e", "#e3c188", "#e8d9b0", "#7fa8d8", "#e8c48a"];
-  /* imagined fantasy realms for the About panel — pure CSS orbs, no
-     photography; Hussien's own photos stay orbiting the core above */
-  const duRealms = [
-    { name: "Nebula Isles", shape: "isle", c: ["#f0abfc", "#a855f7", "#312e81"],
-      line: "Floating islands adrift in a magenta nebula sea, lit by crystal lighthouses." },
-    { name: "Crystal Moon", shape: "crystal", c: ["#a5f3fc", "#22d3ee", "#164e63"],
-      line: "A moon carved from one glowing crystal, humming with teal light." },
-    { name: "Aurora Gate", shape: "gate", c: ["#6ee7b7", "#14b8a6", "#1e1b4b"],
-      line: "A doorway of northern lights — step through and the sky changes colour." },
-    { name: "Ember Realm", shape: "ember", c: ["#fde68a", "#f97316", "#7c2d12"],
-      line: "A molten dream-world of golden rivers and slow, warm starfire." },
-    { name: "Violet Abyss", shape: "abyss", c: ["#c4b5fd", "#7c3aed", "#0b0620"],
-      line: "The deep violet dark between galaxies, where forgotten stars glow." },
-    { name: "Rose Nebula", shape: "aurora", c: ["#fbcfe8", "#ec4899", "#500724"],
-      line: "A rose-pink cloud nursery where new suns are being dreamed into being." },
-  ];
   const duSections = [
     ["home", "Arrival"], ["about", "About"], ["projects", "Projects"],
     ["skills", "Skills"], ["experience", "Experience"], ["contact", "Contact"],
   ];
-  window.__duUniverse = { photos: duPhotos.map((p) => p.src), realms: duRealms.map((r) => r.name), sections: duSections.map((s) => s[0]) };
+  window.__duUniverse = { photos: duPhotos.map((p) => p.src), sections: duSections.map((s) => s[0]) };
 
   function renderUniverse() {
     const root = byId("site-root");
@@ -3102,11 +3086,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
               <div><b>2025</b><span>B.Sc. Software Eng.</span></div>
               <div><b>${SKILLS.reduce((n, g) => n + g.items.length, 0)}</b><span>Technologies</span></div>
             </div>
-            <p class="du-holo-label">Realms of imagination — tap a realm</p>
-            <div class="du-realm-grid">
-              ${duRealms.map((r, i) => `<button type="button" class="du-realm du-realm--${r.shape}" data-du-realm="${i}" style="--c1:${r.c[0]};--c2:${r.c[1]};--c3:${r.c[2]};--i:${i}" aria-label="Imagine ${escapeHtml(r.name)}"><i class="du-realm-orb" aria-hidden="true"></i><span>${escapeHtml(r.name)}</span></button>`).join("")}
-            </div>
-            <p class="du-realm-readout" id="du-realm-readout" aria-live="polite">✦ Six imagined worlds — no maps, only wonder. Tap one.</p>
           </div>
         </section>
 
@@ -3198,7 +3177,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         </section>
       </main>
 
-      <div id="du-hint">✦ Move your cursor — the universe follows. Tap a hologram photo, a fantasy realm, or a project world.</div>
+      <div id="du-hint">✦ Move your cursor — the universe follows. Tap a hologram photo or a project world.</div>
       <div class="du-lightbox" id="du-lightbox" role="dialog" aria-label="Universe viewer" hidden>
         <figure>
           <img id="du-lightbox-img" alt="" />
@@ -3261,15 +3240,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     if (!root) return;
     root.addEventListener("click", async (e) => {
       if (e.target.closest("#du-skip-intro")) { duDismissIntro(true); return; }
-      const realm = e.target.closest("[data-du-realm]");
-      if (realm) {
-        const r = duRealms[Number(realm.getAttribute("data-du-realm"))];
-        root.querySelectorAll(".du-realm").forEach((b) => b.classList.toggle("active", b === realm));
-        const out = byId("du-realm-readout");
-        if (out && r) out.textContent = "✦ " + r.name + " — " + r.line;
-        try { cwEmailBurst(realm); } catch (_) {}
-        return;
-      }
       if (e.target.closest("#du-photo-close")) { duClosePhoto(); return; }
       if (e.target.closest("#du-photo-prev")) { duOpenPhoto(duPhotoIndex - 1); return; }
       if (e.target.closest("#du-photo-next")) { duOpenPhoto(duPhotoIndex + 1); return; }
@@ -3730,24 +3700,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       return pts;
     })();
 
-    /* aurora ribbons: slow surreal curtains of teal/magenta light
-       draped over the arrival, breathing gently */
-    const auroras = [
-      ["rgba(110,190,175,.34)", "rgba(70,140,135,.16)", -6, 8.5, -30, 64, 15, -0.32],
-      ["rgba(180,160,220,.3)", "rgba(130,115,190,.14)", 8, 10, -38, 72, 17, 0.26],
-      ["rgba(225,195,145,.22)", "rgba(200,150,95,.1)", 0, -9.5, -34, 58, 13, -0.18],
-    ].map(([inner, outer, x, y, z, sx, sy, rot]) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: nebulaTexture(inner, outer), transparent: true, opacity: 0.2,
-        depthWrite: false, blending: THREE.AdditiveBlending, fog: false, rotation: rot,
-      }));
-      s.position.set(x, y, z);
-      s.scale.set(sx, sy, 1);
-      s.userData = { baseRot: rot, baseOpacity: 0.2 };
-      scene.add(s);
-      return s;
-    });
-
     /* Hussien's photos as holograms orbiting the core */
     const texLoader = new THREE.TextureLoader(loadManager);
     const photoOrbit = new THREE.Group();
@@ -3883,90 +3835,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       return { group, ball, wire };
     };
     const aboutWorld = makePlanet(1.9, "#38bdf8", -7.5, 0.6, -20, false, "earth");
-
-    /* fantasy layer: glowing crystals, floating isles and magic rings —
-       imagined, surreal, saturated; no realism required */
-    const fantasyItems = [];
-    const crystalColors = [0xc49bd8, 0x7fc9bd, 0xe3c188, 0xa79bdb, 0x8fc7a8, 0xd8a7b8];
-    const makeCrystal = (x, y, z, s, color) => {
-      const m = new THREE.Mesh(
-        new THREE.OctahedronGeometry(s),
-        new THREE.MeshStandardMaterial({
-          color, emissive: color, emissiveIntensity: 0.18,
-          roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.8,
-        })
-      );
-      m.scale.y = 2.3;
-      m.position.set(x, y, z);
-      m.userData = { baseY: y, phase: Math.random() * Math.PI * 2, spin: 0.4 + Math.random() * 0.7 };
-      scene.add(m);
-      fantasyItems.push(m);
-      return m;
-    };
-    const makeIsle = (x, y, z, s, color) => {
-      const g = new THREE.Group();
-      const rock = new THREE.Mesh(
-        new THREE.ConeGeometry(s, s * 1.9, 7),
-        new THREE.MeshStandardMaterial({
-          color: 0x3a3358, emissive: color, emissiveIntensity: 0.12,
-          roughness: 0.9, flatShading: true,
-        })
-      );
-      rock.rotation.x = Math.PI;
-      rock.position.y = -s * 0.95;
-      const cap = new THREE.Mesh(
-        new THREE.CylinderGeometry(s * 1.02, s * 0.86, s * 0.22, 24),
-        new THREE.MeshStandardMaterial({
-          color, emissive: color, emissiveIntensity: 0.24, roughness: 0.4,
-        })
-      );
-      const spire = new THREE.Mesh(
-        new THREE.OctahedronGeometry(s * 0.34),
-        new THREE.MeshStandardMaterial({
-          color: 0xffffff, emissive: color, emissiveIntensity: 0.25, roughness: 0.1,
-        })
-      );
-      spire.scale.y = 2.4;
-      spire.position.y = s * 0.75;
-      g.add(rock, cap, spire);
-      g.position.set(x, y, z);
-      g.userData = { baseY: y, phase: Math.random() * Math.PI * 2, spin: 0.12 + Math.random() * 0.2 };
-      scene.add(g);
-      fantasyItems.push(g);
-      return g;
-    };
-    const fantasyAbout = new THREE.Group();
-    scene.add(fantasyAbout);
-    /* crystals + isles crowning the About world (left side, clear of text) */
-    [[-11.5, 3.4, -21, 0.24], [-4.2, 3.9, -22, 0.18], [-11, -2.6, -19, 0.21],
-     [-4.6, -2.9, -21.5, 0.16], [-7.6, 4.6, -23, 0.14]].forEach(([x, y, z, s], i) => {
-      fantasyAbout.add(makeCrystal(x, y, z, s, crystalColors[i % crystalColors.length]));
-    });
-    [[-12.2, 0.4, -24, 0.85], [-3.4, 1.6, -25, 0.65], [-10.6, -3.8, -26, 0.55]].forEach(([x, y, z, s], i) => {
-      fantasyAbout.add(makeIsle(x, y, z, s, crystalColors[(i + 2) % crystalColors.length]));
-    });
-    /* magic rings tilted around the About world */
-    [[3.1, 0xc49bd8, 1.2, 0.4], [3.7, 0x7fc9bd, 1.45, -0.6], [4.3, 0xe3c188, 1.05, 1.0]].forEach(([r, color, rx, rz]) => {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(r, 0.028, 10, 160),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, fog: false })
-      );
-      ring.position.set(-7.5, 0.6, -20);
-      ring.rotation.set(rx, 0, rz);
-      ring.userData = { baseY: 0.6, phase: Math.random() * Math.PI * 2, spin: 0.25, magicRing: true };
-      fantasyAbout.add(ring);
-      fantasyItems.push(ring);
-    });
-    /* stray crystals + isles drifting through the whole journey */
-    const fantasyJourney = new THREE.Group();
-    scene.add(fantasyJourney);
-    [[-13.5, 4.5, -54], [13.5, -4, -65], [-13.5, -4.5, -86], [13.5, 4.8, -99],
-     [-13.5, 5, -118], [13.5, -5, -130]].forEach(([x, y, z], i) => {
-      fantasyJourney.add(makeCrystal(x, y, z, 0.17 + (i % 3) * 0.05, crystalColors[i % crystalColors.length]));
-    });
-    [[12.5, 2.5, -76, 0.7], [-12.5, 2, -108, 0.8]].forEach(([x, y, z, s], i) => {
-      fantasyJourney.add(makeIsle(x, y, z, s, crystalColors[(i + 4) % crystalColors.length]));
-    });
 
     /* ---- Scene 03: project worlds ---- */
     const projectTextures = ["mars", "jupiter", "saturn", "neptune", "venus"];
@@ -4251,10 +4119,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     };
     registerFade(core, null, -7);
     registerFade(asteroidBelt, null, -7);
-    auroras.forEach((a) => registerFade(a, null, -9));
     registerFade(photoOrbit, null, -7);
     registerFade(aboutWorld.group, -1, -29);
-    registerFade(fantasyAbout, -2, -27);
     projectWorlds.forEach((w, i) => registerFade(w.group, -19 - i * 11, -44 - i * 11));
     registerFade(constellation, -74, -93);
     registerFade(timeline, -94, -110);
@@ -4343,11 +4209,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           frame.lookAt(camera.position);
           frame.rotateZ(Math.sin(ang + Math.PI / 2) * 0.05);
         });
-        fantasyItems.forEach((m) => {
-          m.position.y = m.userData.baseY + Math.sin(t * 0.42 + m.userData.phase) * 0.18;
-          m.rotation.y += dt * m.userData.spin * 0.5;
-          if (m.userData.magicRing) m.rotation.z += dt * 0.1;
-        });
         aboutWorld.ball.rotation.y += dt * aboutWorld.ball.userData.spin;
         aboutWorld.group.position.y = 0.6 + Math.sin(t * 0.34) * 0.15;
         projectMoons.forEach(({ moon, a, b, speed, phase }) => {
@@ -4392,10 +4253,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         milkyWay.rotation.y = t * 0.0008;
         milkyWay.position.x = mouse.x * -0.9;
         milkyGlow.position.x = -4 + mouse.x * -1.4 + Math.sin(t * 0.05) * 1.6;
-        auroras.forEach((a, i) => {
-          a.material.opacity = a.userData.baseOpacity + Math.sin(t * 0.2 + i * 2.1) * 0.06;
-          a.material.rotation = a.userData.baseRot + Math.sin(t * 0.045 + i * 1.4) * 0.04;
-        });
         coreGlow.scale.setScalar(10.4 + Math.sin(t * 0.45) * 0.6);
         milkyWay.material.opacity = 0.68 + Math.sin(t * 0.35) * 0.08;
         milkyGlow.material.opacity = 0.085 + Math.sin(t * 0.28) * 0.02;
