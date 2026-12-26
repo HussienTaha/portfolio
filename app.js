@@ -1446,6 +1446,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
      scene starts lazily the first time Website mode is shown
      and pauses while another mode is active.
      ============================================================ */
+  /* v1 is the approved default (also explicit ?v=1); ?v=2 is the
+     cinematic preview built on top of the same room and data. */
+  const cwV2 = new URLSearchParams(location.search).get("v") === "2";
+  window.__cwVersion = cwV2 ? 2 : 1;
   const cwState = {
     progress: 0,
     projectFloat: -1,
@@ -1496,10 +1500,32 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const archiveRepos = REPOS.filter((r) => !PROJECTS.some((p) => p.name === r.name));
 
     byId("site-root").classList.toggle("cw-night", cwState.night);
+    byId("site-root").classList.toggle("cw-v2", cwV2);
+    const cwLetters = (word) =>
+      word.split("").map((ch) => `<span class="cw-letter">${ch}</span>`).join("");
+    const cwHeroTitle = cwV2
+      ? `<h1 class="cw-hero-title" aria-label="Hussein Taha"><span aria-hidden="true">${cwLetters("Hussein")}<br /><em>${cwLetters("Taha")}</em></span></h1>`
+      : `<h1 class="reveal">Hussein<br /><em>Taha</em></h1>`;
+    const cwV2Chrome = cwV2
+      ? `
+      <div class="cw-loader" id="cw-loader" aria-hidden="true">
+        <div class="cw-loader-mark">H<em>T</em></div>
+        <div class="cw-loader-line"><span></span></div>
+        <p>Entering the workspace</p>
+      </div>
+      <div class="cw-progress" aria-hidden="true"><span id="cw-progress-bar"></span></div>
+      <div class="cw-cursor-glow" id="cw-cursor-glow" aria-hidden="true"></div>
+      <nav class="cw-dots" aria-label="Sections">
+        ${[["home","Home"],["about","About"],["projects","Projects"],["skills","Skills"],["experience","Experience"],["contact","Contact"]]
+          .map(([id, label], i) => `<button type="button" data-scroll="${id}" data-cw-dot="${id}" aria-label="${label}"><span>${String(i + 1).padStart(2, "0")}</span><i></i></button>`)
+          .join("")}
+      </nav>
+      <div class="cw-toast" id="cw-toast" role="status" aria-live="polite"></div>`
+      : "";
     byId("site-root").innerHTML = `
     <div class="cw-shell">
       <div class="cw-fallback-bg" aria-hidden="true"></div>
-      <canvas id="cw-stage" aria-hidden="true"></canvas>
+      <canvas id="cw-stage" aria-hidden="true"></canvas>${cwV2Chrome}
 
       <nav class="cw-nav" aria-label="Main navigation">
         <a class="cw-brand" data-scroll="home" href="#">Hussein <b>Taha</b></a>
@@ -1517,7 +1543,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         <section class="cw-section" id="cw-home">
           <div class="cw-col">
             <p class="cw-eyebrow reveal">The Creative Workspace</p>
-            <h1 class="reveal">Hussein<br /><em>Taha</em></h1>
+            ${cwHeroTitle}
             <p class="cw-role reveal">${escapeHtml(PROFILE.title)} — React · Next.js · NestJS</p>
             <p class="cw-lede reveal">
               I build scalable web platforms and APIs from a quiet desk in
@@ -1527,6 +1553,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
               <a class="cw-btn cw-btn--solid" data-scroll="projects" href="#">See the projects</a>
               <a class="cw-btn" href="${RESUME_URL}" download>Download CV</a>
             </div>
+            ${cwV2 ? `<button class="cw-scroll-cue" type="button" data-scroll="about" aria-label="Scroll to About"><span></span>Scroll</button>` : ""}
           </div>
         </section>
 
@@ -1645,7 +1672,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         </section>
       </main>
 
-      <div id="cw-art-hint">🖼 Click any framed photo or project on the wall to view it</div>
+      <div id="cw-art-hint">${cwV2 ? "✨ Click a framed photo, the lamp, or just scroll — the room is alive" : "🖼 Click any framed photo or project on the wall to view it"}</div>
       <div id="cw-art-caption" role="dialog" aria-label="Framed project">
         <div><h4 id="cw-art-title"></h4><p id="cw-art-meta"></p></div>
         <button id="cw-art-prev" type="button">← Prev</button>
@@ -1709,22 +1736,68 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     });
   }
 
+  function cwHideLoader() {
+    const loader = byId("cw-loader");
+    if (loader) loader.classList.add("done");
+  }
+
   function setupSiteObservers() {
     const root = byId("site-root");
     if (!root) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reveals = Array.prototype.slice.call(root.querySelectorAll(".reveal"));
 
+    if (cwV2) {
+      setTimeout(cwHideLoader, 4200);
+      const glow = byId("cw-cursor-glow");
+      if (glow && !reduced && window.matchMedia("(pointer: fine)").matches) {
+        let gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy;
+        addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+        (function glowLoop() {
+          gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
+          glow.style.transform = `translate(${gx}px, ${gy}px) translate(-50%, -50%)`;
+          requestAnimationFrame(glowLoop);
+        })();
+      } else if (glow) {
+        glow.style.display = "none";
+      }
+      const bar = byId("cw-progress-bar");
+      const dots = Array.prototype.slice.call(root.querySelectorAll("[data-cw-dot]"));
+      const dotSections = ["home", "about", "projects", "skills", "experience", "contact"];
+      const onScroll = () => {
+        if (currentMode !== "site") return;
+        const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        const p = Math.min(1, Math.max(0, window.pageYOffset / max));
+        if (bar) bar.style.transform = `scaleX(${p})`;
+        let active = 0;
+        dotSections.forEach((id, i) => {
+          const el = document.getElementById("cw-" + id);
+          if (el && el.getBoundingClientRect().top <= innerHeight * 0.45) active = i;
+        });
+        dots.forEach((d, i) => d.classList.toggle("active", i === active));
+      };
+      addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      if (window.gsap && !reduced) {
+        window.gsap.fromTo(".cw-letter",
+          { opacity: 0, y: 70, rotateX: -70 },
+          { opacity: 1, y: 0, rotateX: 0, duration: 1.15, ease: "power3.out", stagger: 0.055, delay: 0.55 });
+      }
+    }
+
     if (window.gsap && window.ScrollTrigger && !reduced) {
       window.gsap.registerPlugin(window.ScrollTrigger);
       reveals.forEach((el) => {
-        window.gsap.to(el, {
-          opacity: 1,
-          y: 0,
-          duration: 1.1,
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 86%" },
-        });
+        window.gsap.fromTo(el,
+          cwV2 ? { opacity: 0, y: 46, filter: "blur(10px)" } : { opacity: 0, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            duration: cwV2 ? 1.25 : 1.1,
+            ease: cwV2 ? "power3.out" : "power2.out",
+            scrollTrigger: { trigger: el, start: "top 88%" },
+          });
       });
     } else if ("IntersectionObserver" in window && !reduced) {
       const io = new IntersectionObserver(
@@ -1789,16 +1862,19 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       if (canvas) canvas.style.display = "none";
       const hint = byId("cw-art-hint");
       if (hint) hint.style.display = "none";
+      cwHideLoader();
       return;
     }
     try {
       runCreativeWorkspace(THREE);
+      if (cwV2) setTimeout(cwHideLoader, 900);
     } catch (e) {
       cwState.sceneFailed = true;
       const canvas = byId("cw-stage");
       if (canvas) canvas.style.display = "none";
       const hint = byId("cw-art-hint");
       if (hint) hint.style.display = "none";
+      cwHideLoader();
     }
   }
 
@@ -2045,6 +2121,49 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     });
     const laptopScreen=new THREE.Mesh(new THREE.PlaneGeometry(2.66,1.72),
       new THREE.MeshBasicMaterial({map:codeScreen}));
+    /* v2: code that types itself on the laptop */
+    let laptopCanvas=null,laptopCtx=null,laptopTex=null;
+    if(cwV2){
+      laptopCanvas=document.createElement('canvas');
+      laptopCanvas.width=1024;laptopCanvas.height=600;
+      laptopCtx=laptopCanvas.getContext('2d');
+      laptopTex=new THREE.CanvasTexture(laptopCanvas);
+      laptopTex.colorSpace=THREE.SRGBColorSpace;
+      laptopScreen.material.map=laptopTex;
+    }
+    const CW_CODE=[
+      ['const developer = {','#e0aa6e'],['  name: "Hussein Taha",','#a8c69f'],
+      ['  stack: ["React","Next.js","NestJS"],','#9db8e8'],
+      ['  databases: ["MongoDB","PostgreSQL"],','#a8c69f'],
+      ['  aiAssisted: true,','#e8e2d4'],['};','#e0aa6e'],['','#e8e2d4'],
+      ['async function build(product) {','#9db8e8'],
+      ['  const api = await nest.create();','#e8e2d4'],
+      ['  const ui = await next.render();','#e8e2d4'],
+      ['  return ship(api, ui);','#a8c69f'],['}','#9db8e8']];
+    let laptopTypedAt=0;
+    function drawLaptopCode(t){
+      if(!laptopCtx)return;
+      const g=laptopCtx;
+      g.fillStyle='#232019';g.fillRect(0,0,1024,600);
+      g.fillStyle='#171410';g.fillRect(0,0,1024,54);
+      ['#ff5f57','#febc2e','#28c840'].forEach((col,i)=>{
+        g.fillStyle=col;g.beginPath();g.arc(34+i*34,27,10,0,7);g.fill();});
+      g.fillStyle='#b3ab9c';g.font='500 24px Inter,sans-serif';
+      g.fillText('hussein.ts — creative workspace',150,36);
+      const total=CW_CODE.reduce((n,l)=>n+l[0].length+1,0);
+      let budget=Math.floor((t*14)%(total+90));
+      g.font='400 30px "JetBrains Mono",monospace';
+      let cx=56,cy=118;
+      for(const [line,col] of CW_CODE){
+        if(budget<=0)break;
+        const shown=line.slice(0,Math.max(0,Math.min(line.length,budget)));
+        g.fillStyle=col;g.fillText(shown,56,cy);
+        cx=56+g.measureText(shown).width;cy+=40;budget-=line.length+1;
+        if(budget<0){cy-=40;break;}
+      }
+      if(Math.floor(t*2)%2===0){g.fillStyle='#e0aa6e';g.fillRect(cx+6,cy-26,14,32);}
+      laptopTex.needsUpdate=true;
+    }
     laptopScreen.position.set(0,.97,.06);laptopScreenGroup.add(laptopScreen);
 
     /* keyboard + mouse */
@@ -2099,8 +2218,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       }
       return g;
     }
-    desk.add(plant(4.55,3.21,-1.9,.95));
-    room.add(plant(-9.3,0,3.9,1.75));
+    const deskPlant=plant(4.55,3.21,-1.9,.95);desk.add(deskPlant);
+    const floorPlant=plant(-9.3,0,3.9,1.75);room.add(floorPlant);
 
     const lamp=new THREE.Group();lamp.position.set(-4.7,3.21,-2);desk.add(lamp);
     const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.14,26),graphite);
@@ -2152,10 +2271,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
 
     const steamMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});
     const steam=[];
-    for(let i=0;i<7;i++){
+    for(let i=0;i<(cwV2?14:7);i++){
       const puff=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),steamMat);
       puff.position.set(-1.9,3.95+i*.17,1.05);
-      puff.userData.phase=i*.9;desk.add(puff);steam.push(puff);
+      puff.userData.phase=i*(cwV2?.45:.9);desk.add(puff);steam.push(puff);
     }
     const lampLight=new THREE.PointLight(0xffc98a,0,17,1.7);
     lampLight.position.set(-3.3,6.6,-2);lampLight.castShadow=true;
@@ -2165,6 +2284,40 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     bulbGlow.position.set(-3.35,6.66,-2);desk.add(bulbGlow);
     const screenGlow=new THREE.PointLight(0xdfe8ff,0,13,1.8);
     screenGlow.position.set(.7,6.2,.6);desk.add(screenGlow);
+
+    /* ---- v2 atmosphere: dust motes, sun shaft, floor sheen ---- */
+    let cwDust=null,cwDustBase=null,cwSunShaft=null,cwFloorSheen=null;
+    let lampOn=true,lampMix=1,hoveredFrame=null;
+    if(cwV2){
+      const dustCount=reducedMotion?0:(isMobile?130:340);
+      if(dustCount){
+        const pos=new Float32Array(dustCount*3);cwDustBase=[];
+        for(let i=0;i<dustCount;i++){
+          const x=-9+Math.random()*19,y=.6+Math.random()*9.5,z=-4+Math.random()*11;
+          pos.set([x,y,z],i*3);
+          cwDustBase.push({x,y,z,phase:Math.random()*7,speed:.12+Math.random()*.3});
+        }
+        const dustGeo=new THREE.BufferGeometry();
+        dustGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+        cwDust=new THREE.Points(dustGeo,new THREE.PointsMaterial({
+          color:0xffd9a0,size:.045,transparent:true,opacity:.5,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+        room.add(cwDust);
+      }
+      cwSunShaft=new THREE.Mesh(new THREE.PlaneGeometry(13,7.5),
+        new THREE.MeshBasicMaterial({color:0xffedc9,transparent:true,opacity:0,
+          blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+      cwSunShaft.position.set(-5.5,4.6,1.8);
+      cwSunShaft.rotation.set(.2,.9,-.55);
+      room.add(cwSunShaft);
+      cwFloorSheen=new THREE.Mesh(new THREE.PlaneGeometry(17,9),
+        new THREE.MeshBasicMaterial({color:0xe0aa6e,transparent:true,opacity:.06,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      cwFloorSheen.rotation.x=-Math.PI/2;
+      cwFloorSheen.position.set(.5,.09,1.6);
+      room.add(cwFloorSheen);
+      lamp.traverse(o=>{o.userData.isLamp=true;});
+    }
 
 
     /* ---- gallery wall: framed posters of Hussien's projects ---- */
@@ -2227,7 +2380,9 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
         new THREE.MeshBasicMaterial({map:tex}));
       art.position.z=.09;g.add(art);
-      const spotBar=box(w*.7,.07,.07,graphite,0,h/2+.32,.3);g.add(spotBar);
+      const spotBar=box(w*.7,.07,.07,
+        cwV2?graphite.clone():graphite,0,h/2+.32,.3);g.add(spotBar);
+      g.userData.spotBar=spotBar;g.userData.artMesh=art;g.userData.baseRotY=rotY;
       g.userData={index,title:FRAME_ITEMS[index].title,meta:FRAME_ITEMS[index].meta+' · Hussein Taha',
         camPos:new THREE.Vector3(),lookPos:new THREE.Vector3(x,y,z)};
       const dir=new THREE.Vector3(Math.sin(rotY),0,Math.cos(rotY));
@@ -2263,7 +2418,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       focusedArt=g;
       byId('cw-art-title').textContent=g.userData.title;
       byId('cw-art-meta').textContent=
-        g.userData.meta+' · '+(g.userData.index+1)+' / '+FRAME_ITEMS.length;
+        g.userData.meta+' · '+(g.userData.index+1)+' / '+FRAME_ITEMS.length+
+        (cwV2?' · ← → to browse · Esc to return':'');
       captionEl.classList.add('show');
       byId('cw-art-hint').style.opacity=0;
     }
@@ -2296,6 +2452,20 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       pointer.x=e.clientX/innerWidth*2-1;
       pointer.y=-(e.clientY/innerHeight*2-1);
       raycaster.setFromCamera(pointer,camera);
+      if(cwV2){
+        const lampHits=raycaster.intersectObjects([lamp],true);
+        if(lampHits.length){
+          lampOn=!lampOn;
+          const toast=byId('cw-toast');
+          if(toast){
+            toast.textContent=lampOn?'💡 Lamp on':'🌙 Lamp off';
+            toast.classList.add('show');
+            clearTimeout(toast._cwTimer);
+            toast._cwTimer=setTimeout(()=>toast.classList.remove('show'),1800);
+          }
+          return;
+        }
+      }
       const hits=raycaster.intersectObjects(artFrames,true);
       if(hits.length&&hits[0].object.userData.artGroup){
         focusArt(hits[0].object.userData.artGroup);
@@ -2307,7 +2477,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       pointer.y=-(e.clientY/innerHeight*2-1);
       raycaster.setFromCamera(pointer,camera);
       const hits=raycaster.intersectObjects(artFrames,true);
-      const rootEl=byId('site-root');if(rootEl)rootEl.style.cursor=hits.length?'pointer':'';
+      hoveredFrame=hits.length?hits[0].object.userData.artGroup:null;
+      let cursor=hits.length?'pointer':'';
+      if(cwV2&&!cursor&&raycaster.intersectObjects([lamp],true).length)cursor='pointer';
+      const rootEl=byId('site-root');if(rootEl)rootEl.style.cursor=cursor;
     });
 
     /* ---- camera choreography: small, slow, reversible ---- */
@@ -2320,14 +2493,23 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         const top=el.getBoundingClientRect().top+window.pageYOffset;
         return Math.min(1,Math.max(0,(top+el.offsetHeight*frac-innerHeight*.5)/max));
       };
-      keyframes=[
+      keyframes=(cwV2?[
+       {p:0,cam:[7.8,4.9,13.6],look:[-.8,4.1,-.8]},
+       {p:at('cw-about',.45),cam:[1.6,6.3,11.2],look:[4.6,7.2,-4.2]},
+       {p:at('cw-projects',.08),cam:[3.1,5.5,7.9],look:[.4,5.9,-1.7]},
+       {p:at('cw-projects',.75),cam:[-3.4,5.2,9.4],look:[-3.8,4.6,-1.2]},
+       {p:at('cw-skills',.45),cam:[-1.8,6.1,10.8],look:[-6.5,5.6,-1]},
+       {p:at('cw-experience',.4),cam:[.6,6.6,11.6],look:[-4.8,7.6,-4.3]},
+       {p:at('cw-contact',.45),cam:[-2.6,5.4,10.6],look:[-10.4,6.3,1.4]},
+       {p:1,cam:[8.8,5.6,15.8],look:[-.8,4.2,-.8]}
+      ]:[
        {p:0,cam:[7.6,4.7,13.2],look:[-.6,3.9,-.8]},
        {p:at('cw-about',.45),cam:[-6.4,4.4,11.6],look:[1.4,3.8,-.8]},
        {p:at('cw-projects',.1),cam:[5.4,4.5,10.6],look:[-.8,4.4,-1.4]},
        {p:at('cw-skills',.45),cam:[-5.6,5.1,12.4],look:[1.2,4,-.8]},
        {p:at('cw-experience',.4),cam:[6.8,4.9,12.8],look:[-1.2,3.9,-.8]},
        {p:1,cam:[8.4,5.3,15.2],look:[-.8,4.1,-.8]}
-      ].sort((a,b)=>a.p-b.p);
+      ]).sort((a,b)=>a.p-b.p);
     }
     buildKeyframes();
     addEventListener('resize',()=>{
@@ -2369,9 +2551,21 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       bulbMat.opacity=m;stringLight.intensity=m*26;
       lampLight.intensity=m*95;bulbGlow.material.opacity=m*.55;
       screenGlow.intensity=m*30;
-      steamMat.opacity=m*.32;
+      steamMat.opacity=cwV2?(.16+.22*m):m*.32;
       lightPatch.material.opacity=.16*(1-m)+.05*m;
       lightPatch.material.color.setHex(m>.5?0xa9c3e8:0xffedc9);
+      if(cwV2){
+        lampLight.intensity=m*95*lampMix;
+        bulbGlow.material.opacity=m*.55*lampMix;
+        if(cwSunShaft)cwSunShaft.material.opacity=(1-m)*.13;
+        if(cwFloorSheen)cwFloorSheen.material.opacity=.04+.09*m*lampMix;
+        if(cwDust)cwDust.material.opacity=.28+.4*m;
+        moon.position.x=2.2-1.6*m;
+        moon.position.y=1.6+1.7*m;
+        moonGlow.position.copy(moon.position);moonGlow.position.z=.01;
+        sun.position.x=-11+3*(1-m);
+        sun.position.y=6+4*(1-m);
+      }
     }
     applyTheme(nightMix);
 
@@ -2394,10 +2588,19 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const local=smoothstep(Math.min(1,Math.max(0,(p-k0.p)/Math.max(.0001,k1.p-k0.p))));
       const L=(a,b)=>a+(b-a)*local;
       const mob=isMobile?1:0;
+      const par=cwV2?1:0;
       const scrollPos=new THREE.Vector3(
-        L(k0.cam[0],k1.cam[0])*(1-mob*.45)+mouse.x*.35,
-        L(k0.cam[1],k1.cam[1])+mob*1.6+mouse.y*.2,
+        L(k0.cam[0],k1.cam[0])*(1-mob*.45)+mouse.x*(.35+par*.55),
+        L(k0.cam[1],k1.cam[1])+mob*1.6+mouse.y*(.2+par*.3),
         L(k0.cam[2],k1.cam[2])+mob*7.5);
+      let introMix=1;
+      if(cwV2&&!reducedMotion){
+        introMix=Math.min(1,t/3.1);
+        const e=1-Math.pow(1-introMix,3);
+        scrollPos.x+=(13.5-scrollPos.x)*(1-e);
+        scrollPos.y+=(9.5-scrollPos.y)*(1-e);
+        scrollPos.z+=(25-scrollPos.z)*(1-e);
+      }
       const scrollLook=new THREE.Vector3(
         L(k0.look[0],k1.look[0]),L(k0.look[1],k1.look[1]),L(k0.look[2],k1.look[2]));
       focusBlend+=((focusedArt?1:0)-focusBlend)*.05;
@@ -2409,19 +2612,30 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         camera.position.copy(scrollPos);
         camera.lookAt(scrollLook);
       }
+      if(cwV2&&!reducedMotion)camera.rotation.z+=mouse.x*.012;
 
       /* monitor shows the current project, home screen otherwise */
       const projectFloat=cwState.projectFloat;
       const inProjects=cwState.activeProjects.size>0;
-      const wanted=inProjects?Math.round(projectFloat):-1;
+      let wanted=inProjects?Math.round(projectFloat):-1;
+      if(cwV2&&wanted<0&&p<.06&&!reducedMotion){
+        const cycle=Math.floor(t/4.2)%(cwProjects.length+1);
+        wanted=cycle===0?-1:cycle-1;
+      }
       if(wanted!==currentProject){
         currentProject=wanted;
         monitorScreen.material.map=wanted>=0?projectTextures[wanted]:homeScreen;
         monitorScreen.material.needsUpdate=true;
       }
       nightTarget=cwState.night?1:0;
-      nightMix+=(nightTarget-nightMix)*.035;
-      if(Math.abs(nightTarget-nightMix)>.001||nightMix>.001)applyTheme(nightMix);
+      nightMix+=(nightTarget-nightMix)*(cwV2?.018:.035);
+      lampMix+=((lampOn?1:0)-lampMix)*.07;
+      if(cwV2||Math.abs(nightTarget-nightMix)>.001||nightMix>.001)applyTheme(nightMix);
+      if(cwV2&&!reducedMotion&&introMix<1){
+        const ramp=.35+.65*introMix;
+        sun.intensity*=ramp;hemi.intensity*=ramp;
+        renderer.toneMappingExposure*=.55+.45*introMix;
+      }
       sun.intensity=(dayState.sun+(nightState.sun-dayState.sun)*nightMix)+Math.sin(t*.14)*.06;
       const now=new Date();
       secondHand.rotation.z=-(now.getSeconds()+now.getMilliseconds()/1000)/60*Math.PI*2;
@@ -2433,6 +2647,45 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         puff.position.x=-1.9+Math.sin(t*1.3+puff.userData.phase)*.09;
         puff.scale.setScalar(.6+cycle*1.5);
       });
+      if(cwV2){
+        if(cwDust&&!reducedMotion){
+          const attr=cwDust.geometry.getAttribute('position');
+          for(let di=0;di<cwDustBase.length;di++){
+            const b=cwDustBase[di];
+            const rise=((t*b.speed+b.phase)%9.5);
+            attr.setXYZ(di,
+              b.x+Math.sin(t*.35+b.phase)*.35,
+              .6+((b.y-.6+rise)%9.5),
+              b.z+Math.cos(t*.28+b.phase)*.3);
+          }
+          attr.needsUpdate=true;
+        }
+        stars.material.opacity=nightMix*(.75+.25*Math.sin(t*2.4));
+        stars.material.size=.05+.018*Math.sin(t*3.1);
+        bulbMat.opacity=nightMix*(.82+.18*Math.sin(t*2.2));
+        if(!reducedMotion){
+          deskPlant.rotation.z=Math.sin(t*.9)*.018;
+          floorPlant.rotation.z=Math.sin(t*.7+1.4)*.014;
+          artFrames.forEach(g=>{
+            const target=g===hoveredFrame&&!focusedArt?1.045:1;
+            const s=g.scale.x+(target-g.scale.x)*.12;
+            g.scale.setScalar(s);
+            const tilt=g===hoveredFrame&&!focusedArt?mouse.x*.05:0;
+            g.rotation.y=g.userData.baseRotY+tilt;
+            if(g.userData.spotBar&&g.userData.spotBar.material.emissive){
+              g.userData.spotBar.material.emissive.setHex(
+                g===hoveredFrame&&!focusedArt?0xe0aa6e:0x000000);
+              g.userData.spotBar.material.emissiveIntensity=
+                g===hoveredFrame&&!focusedArt?.85:0;
+            }
+            if(g.userData.artMesh){
+              const b=g===hoveredFrame&&!focusedArt?1.12:1;
+              g.userData.artMesh.material.color.setScalar(b);
+            }
+          });
+        }
+        if(t-laptopTypedAt>.12){laptopTypedAt=t;drawLaptopCode(t);}
+      }
       renderer.render(scene,camera);
     }
 
@@ -2589,7 +2842,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       }
     }
     if ((location.hash || "").replace("#", "") !== mode) {
-      history.replaceState(null, "", "#" + mode);
+      history.replaceState(null, "", location.pathname + location.search + "#" + mode);
     }
     closePalette();
     closeSettings();
