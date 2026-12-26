@@ -16,8 +16,6 @@
   let openTabs = [];
   let viewMode = "code"; // code | preview | split
   let tocObserver = null;
-  let siteRepoFilter = "All";
-  let siteRepoQuery = "";
 
   let PALETTE_CMDS = [];
   let paletteFiltered = [];
@@ -1441,277 +1439,324 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   /* ============================================================
-     WEBSITE MODE (modern general-audience portfolio)
+     WEBSITE MODE (normal portfolio)
+     Layout follows the reference portfolio Hussien supplied,
+     rendered entirely from his own data.js. IDE and Docs modes
+     above are intentionally untouched.
      ============================================================ */
-  const LANG_COLORS = {
-    TypeScript: "#3178c6",
-    JavaScript: "#f1e05a",
-    HTML: "#e34c26",
-    CSS: "#563d7c",
-    Markdown: "#083fa1",
-  };
-  const SKILL_ICONS = {
-    languages: "λ",
-    frontend: "🎨",
-    backend: "⚙",
-    databases: "🛢",
-    tools: "🛠",
-  };
-  const FEATURED = new Set(PROJECTS.map((p) => p.name));
+  let siteShowAllProjects = false;
 
-  function repoCards(filter, query) {
-    const q = (query || "").toLowerCase().trim();
-    let list = REPOS.slice();
-    if (filter && filter !== "All") list = list.filter((r) => r.language === filter);
-    if (q)
-      list = list.filter(
-        (r) => r.name.toLowerCase().includes(q) || (r.description || "").toLowerCase().includes(q)
-      );
-    if (!list.length)
-      return '<p style="color:var(--muted);grid-column:1/-1">No repositories match your search.</p>';
+  function nmSubtitle(text) {
+    return `<p class="nm-subtitle">${escapeHtml(text)}</p>`;
+  }
+
+  function nmProjectTech(repo) {
+    const featured = PROJECTS.find((p) => p.name === repo.name);
+    if (featured) return featured.tech;
+    return [repo.language, repo.updated].filter(Boolean);
+  }
+
+  function nmProjectInitials(name) {
+    const parts = String(name).split(/[^A-Za-z0-9]+/).filter(Boolean);
+    if (!parts.length) return "HT";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function nmProjectCards(showAll) {
+    const list = showAll ? REPOS : REPOS.slice(0, 6);
     return list
-      .map((r) => {
-        const color = LANG_COLORS[r.language] || "#8b8b8b";
-        const featured = FEATURED.has(r.name);
+      .map((repo, i) => {
+        const tech = nmProjectTech(repo);
         return `
-        <a class="repo-card${featured ? " is-featured" : ""}" href="${gh(r.name)}" target="_blank" rel="noreferrer">
-          <span class="repo-glow" aria-hidden="true"></span>
-          <div class="repo-top">
-            <span class="repo-ico">${featured ? "★" : "▤"}</span>
-            <h3 class="repo-name">${r.name}</h3>
-            <span class="repo-arrow">↗</span>
+        <article class="nm-project-card reveal">
+          <div class="nm-project-visual nm-project-visual--${i % 5}" aria-hidden="true">
+            <span class="nm-project-code">&lt;/&gt;</span>
+            <span class="nm-project-initials">${nmProjectInitials(repo.name)}</span>
+            <span class="nm-project-lang">${escapeHtml(repo.language)}</span>
+            <a class="nm-project-overlay" href="${gh(repo.name)}" target="_blank" rel="noreferrer" aria-label="View ${escapeHtml(repo.name)} on GitHub">
+              <span class="nm-project-action">↗</span>
+            </a>
           </div>
-          <p class="repo-desc">${r.description || ""}</p>
-          <div class="repo-foot">
-            <span class="repo-lang"><span class="lang-dot" style="background:${color}"></span>${r.language}</span>
-            <span class="repo-updated">Updated ${r.updated}</span>
+          <div class="nm-project-body">
+            <h3>${escapeHtml(repo.name)}</h3>
+            <p>${escapeHtml(repo.description || "")}</p>
+            <div class="nm-keywords">
+              ${tech.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}
+            </div>
+            <div class="nm-project-foot">
+              <a class="nm-btn nm-btn--small" href="${gh(repo.name)}" target="_blank" rel="noreferrer">Code <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
-        </a>`;
+        </article>`;
       })
       .join("");
   }
 
-  function renderRepoGrid(wrap) {
-    if (!wrap) return;
-    const grid = wrap.querySelector(".repo-grid");
-    if (grid) grid.innerHTML = repoCards(siteRepoFilter, siteRepoQuery);
-    const count = wrap.querySelector("#repo-count");
-    if (count) {
-      const n = grid ? grid.querySelectorAll(".repo-card").length : 0;
-      count.textContent = n + " / " + REPOS.length + " repositories";
-    }
-  }
-
   function renderSite() {
-    const langs = [...new Set(REPOS.map((r) => r.language))];
-    const filters = ["All"].concat(["TypeScript", "JavaScript", "HTML"].filter((l) => langs.includes(l)));
-    const rowA = [].concat(
-      ...SKILLS.filter((g) => g.key === "languages" || g.key === "frontend").map((g) => g.items)
-    );
-    const rowB = [].concat(
-      ...SKILLS.filter((g) => g.key === "backend" || g.key === "databases" || g.key === "tools").map((g) => g.items)
-    );
-    const mchip = (arr) => arr.map((t) => `<span class="m-chip">${t}</span>`).join("");
+    const phoneHref = PROFILE.phone.replace(/\s/g, "");
+    const whatsappHref = "https://wa.me/" + PROFILE.phone.replace(/[^0-9]/g, "");
+    const serviceCards = [
+      ["◧", "Frontend Development"],
+      ["</>", "Backend Development"],
+      ["⛁", "APIs & Databases"],
+      ["✦", "AI-Assisted Development"],
+    ];
+    const aboutTiles = [
+      ["⚛", "React"],
+      ["N", "Next.js"],
+      ["⬢", "NestJS"],
+      ["TS", "TypeScript"],
+    ];
+
     byId("site-root").innerHTML = `
-    <div class="site-shell">
-      <header class="site-nav" id="site-nav">
-        <a class="site-logo" data-scroll="home" href="#"><img src="${encodeURI(PROFILE.logo)}" alt="logo" /><span>${PROFILE.name}</span></a>
-        <nav class="site-links">
-          <a data-scroll="about" href="#">About</a>
-          <a data-scroll="skills" href="#">Skills</a>
-          <a data-scroll="experience" href="#">Experience</a>
-          <a data-scroll="projects" href="#">Projects</a>
-          <a data-scroll="contact" href="#">Contact</a>
-        </nav>
-        <div class="site-nav-cta">
-          <a class="btn-ghost" href="${RESUME_URL}" download>Résumé</a>
+    <div class="nm-shell">
+      <header class="nm-header" id="site-nav">
+        <div class="nm-container nm-nav">
+          <a class="nm-logo" data-scroll="home" href="#" aria-label="${escapeHtml(PROFILE.name)} — home">
+            <span>H</span>ussein
+          </a>
+          <nav class="nm-links" aria-label="Main navigation">
+            <a data-scroll="home" href="#">Home</a>
+            <a data-scroll="about" href="#">About</a>
+            <a data-scroll="services" href="#">Services</a>
+            <a data-scroll="experience" href="#">Experience</a>
+            <a data-scroll="portfolio" href="#">Portfolio</a>
+            <a data-scroll="contact" href="#">Contact</a>
+            <span class="nm-nav-phone"><span aria-hidden="true">|</span> ☎ <a href="tel:${phoneHref}">${escapeHtml(PROFILE.phone)}</a></span>
+          </nav>
+          <button class="nm-burger" id="site-burger" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
         </div>
-        <button class="site-burger" id="site-burger" aria-label="Menu">☰</button>
       </header>
 
-      <section id="home" class="site-hero">
-        <div class="aurora-bg" aria-hidden="true">
-          <span class="aurora a1"></span>
-          <span class="aurora a2"></span>
-          <span class="aurora a3"></span>
-          <span class="hero-grid"></span>
-        </div>
-        <div class="hero-inner">
-          <div class="hero-photo reveal">
-            <span class="photo-ring"></span>
-            <img class="photo-img" src="${encodeURI(PROFILE.logo)}" alt="${PROFILE.name} — ${PROFILE.title}" />
-            <span class="photo-badge"><span class="pulse-dot"></span> ${PROFILE.availability}</span>
-            <span class="photo-chip"><b>${REPOS.length}+</b> projects</span>
-          </div>
-          <div class="hero-copy reveal">
-            <span class="hero-eyebrow">👋 Hello, I'm</span>
-            <h1 class="hero-name"><span class="grad">${PROFILE.name}</span></h1>
-            <h2 class="hero-title">I'm a <span class="type" id="role-type">${PROFILE.title}</span><span class="type-caret"></span></h2>
-            <p class="hero-desc">I build scalable web apps, robust APIs and clean, responsive interfaces with TypeScript, React, Next.js and NestJS — relational &amp; non-relational databases, real-time features, and AI-assisted development. Based in ${PROFILE.location}.</p>
-            <div class="hero-cta">
-              <a class="btn-primary" data-scroll="projects" href="#">View my work →</a>
-              <a class="btn-outline" href="${RESUME_URL}" download>Download CV</a>
+      <main class="nm-main">
+        <section class="nm-hero" id="home">
+          <div class="nm-container nm-hero-grid">
+            <div class="nm-hero-copy reveal">
+              ${nmSubtitle("Hello")}
+              <h1 class="nm-typing">I am ${escapeHtml(PROFILE.name)}</h1>
+              <h2>${escapeHtml(PROFILE.title)}</h2>
+              <p>
+                Full Stack Developer building scalable web applications, robust APIs and
+                responsive interfaces with React, Next.js, NestJS and TypeScript — with
+                relational and non-relational databases, real-time features and
+                AI-assisted development.
+              </p>
+              <p class="nm-availability"><span aria-hidden="true"></span>${escapeHtml(PROFILE.availability)} · ${escapeHtml(PROFILE.location)}</p>
+              <div class="nm-actions">
+                <a class="nm-btn" data-scroll="contact" href="#">Hire me</a>
+                <a class="nm-btn nm-btn--ghost" href="${RESUME_URL}" download>View CV</a>
+              </div>
             </div>
-            <div class="hero-socials">
-              <a class="hero-social" href="${PROFILE.github}" target="_blank" rel="noreferrer" aria-label="GitHub">GH</a>
-              <a class="hero-social" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer" aria-label="LinkedIn">in</a>
-              <a class="hero-social" href="mailto:${PROFILE.email}" aria-label="Email">✉</a>
+
+            <div class="nm-hero-photo reveal">
+              <img src="${encodeURI(PROFILE.logo)}" alt="${escapeHtml(PROFILE.name)} — ${escapeHtml(PROFILE.title)}" />
+              <div class="nm-hero-skills" aria-label="Core skills">
+                <h3>Skills :</h3>
+                <div>
+                  <span title="TypeScript">TS</span>
+                  <span title="React">⚛</span>
+                  <span title="Next.js">N</span>
+                  <span title="NestJS">⬢</span>
+                  <span title="Node.js">⬡</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="hero-stats reveal">
-          <div class="hero-stat"><div class="num">${REPOS.length}+</div><div class="lbl">Projects</div></div>
-          <div class="hero-stat"><div class="num">3+</div><div class="lbl">Years in tech</div></div>
-          <div class="hero-stat"><div class="num">1+</div><div class="lbl">Year professional</div></div>
-          <div class="hero-stat"><div class="num">5</div><div class="lbl">Programming languages</div></div>
-        </div>
-        <a class="scroll-cue" data-scroll="about" href="#" aria-label="Scroll to about"><span></span></a>
-      </section>
+        </section>
 
-      <section id="about" class="site-section">
-        <div class="section-head reveal">
-          <span class="eyebrow">01 — About</span>
-          <h2>A bit about me</h2>
-        </div>
-        <div class="bento reveal">
-          <div class="bento-card b-bio">
-            <div class="bento-ico">🧑‍💻</div>
-            <h3>Who I am</h3>
-            <p>${PROFILE.summary}</p>
-            <p class="dim">A graduate Software Engineer who loves turning ideas into polished products — from database schema all the way to a pixel-perfect UI.</p>
-          </div>
-          <div class="bento-card b-now">
-            <div class="bento-ico">🟢</div>
-            <h4>Currently</h4>
-            <p>${PROFILE.availability} — freelance &amp; full-time.</p>
-          </div>
-          <div class="bento-card b-loc">
-            <div class="bento-ico">📍</div>
-            <h4>Based in</h4>
-            <p>${PROFILE.location}</p>
-          </div>
-          <div class="bento-card b-edu">
-            <div class="bento-ico">🎓</div>
-            <h4>Education</h4>
-            <p>B.Sc. Software Engineering — Assiut University · 2025 (Very Good)</p>
-          </div>
-          <div class="bento-card b-stack">
-            <div class="bento-ico">🧩</div>
-            <h4>Core stack</h4>
-            <div class="bento-chips">${["TypeScript", "React", "Next.js", "NestJS", "Node.js", "PostgreSQL", "MongoDB", "Tailwind CSS", "AI Coding Agents"]
-              .map((t) => `<span class="chip">${t}</span>`)
-              .join("")}</div>
-          </div>
-          <div class="bento-card b-gh">
-            <div class="bento-ico">🐙</div>
-            <h4>GitHub</h4>
-            <p><b>${REPOS.length}</b> repos · <b>${PROFILE.followers}</b> followers</p>
-            <span class="bento-tag">🏆 ${PROFILE.achievement}</span>
-          </div>
-          <div class="bento-card b-lang">
-            <div class="bento-ico">🗣️</div>
-            <h4>Languages</h4>
-            <p>${LANGUAGES.map((l) => `${l.name} <span class="dim">(${l.level})</span>`).join(" · ")}</p>
-          </div>
-        </div>
-      </section>
+        <section class="nm-section" id="about">
+          <div class="nm-container nm-about-grid">
+            <div class="reveal">
+              ${nmSubtitle("About me")}
+              <h2 class="nm-heading">Building products</h2>
+              <h2 class="nm-heading">from idea to launch</h2>
+              <p class="nm-copy">${escapeHtml(PROFILE.summary)}</p>
+              <div class="nm-checks">
+                <div>
+                  <p><span aria-hidden="true">✓</span> Problem Solving</p>
+                  <p><span aria-hidden="true">✓</span> Clean Architecture</p>
+                </div>
+                <div>
+                  <p><span aria-hidden="true">✓</span> Creative Ideas</p>
+                  <p><span aria-hidden="true">✓</span> High Quality</p>
+                </div>
+              </div>
+              <div class="nm-actions">
+                <a class="nm-btn" href="${PROFILE.github}" target="_blank" rel="noreferrer">My Github</a>
+                <a class="nm-btn nm-btn--ghost" href="${RESUME_URL}" download>View CV</a>
+              </div>
+            </div>
 
-      <section id="skills" class="site-section">
-        <div class="section-head reveal">
-          <span class="eyebrow">02 — Skills</span>
-          <h2>My tech stack</h2>
-          <p>The technologies I use to design, build and ship full-stack applications.</p>
-        </div>
-        <div class="marquee reveal">
-          <div class="marquee-row">
-            <div class="marquee-track">${mchip(rowA)}${mchip(rowA)}</div>
-          </div>
-          <div class="marquee-row rev">
-            <div class="marquee-track">${mchip(rowB)}${mchip(rowB)}</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" class="site-section">
-        <div class="section-head reveal">
-          <span class="eyebrow">03 — Experience</span>
-          <h2>Experience &amp; education</h2>
-        </div>
-        <div class="timeline">
-          ${EXPERIENCE.map(
-            (r) => `
-            <div class="tl-item reveal">
-              <h3>${r.title}</h3>
-              <div class="tl-meta">${r.location} · ${r.period}</div>
-              <ul>${r.points.map((p) => `<li>${p}</li>`).join("")}</ul>
-            </div>`
-          ).join("")}
-          ${EDUCATION.map(
-            (e) => `
-            <div class="tl-item reveal">
-              <h3>${e.degree}</h3>
-              <div class="tl-meta">${e.org} · ${e.period}${e.grade ? " · " + e.grade : ""}</div>
-            </div>`
-          ).join("")}
-        </div>
-      </section>
-
-      <section id="projects" class="site-section">
-        <div class="section-head reveal">
-          <span class="eyebrow">04 — Projects</span>
-          <h2>Everything I've built</h2>
-          <p>All my public repositories on GitHub — filter by language or search by name.</p>
-        </div>
-        <div class="repos">
-          <div class="repos-bar reveal">
-            <div class="repos-filters">
-              ${filters
+            <div class="nm-about-gallery reveal" aria-label="Core technologies">
+              ${aboutTiles
                 .map(
-                  (l, i) => `<button class="site-filter${i === 0 ? " active" : ""}" data-lang="${l}">${l}</button>`
+                  (tile) => `
+                <div class="nm-about-tile">
+                  <div class="nm-about-tile-inner">
+                    <span aria-hidden="true">${tile[0]}</span>
+                    <strong>${tile[1]}</strong>
+                  </div>
+                </div>`
                 )
                 .join("")}
             </div>
-            <div class="repos-right">
-              <span class="repo-count" id="repo-count">${REPOS.length} / ${REPOS.length} repositories</span>
-              <label class="repo-search"><span>🔍</span><input id="repo-search" type="text" placeholder="Search repos…" aria-label="Search repositories" /></label>
+          </div>
+        </section>
+
+        <section class="nm-section" id="services">
+          <div class="nm-container">
+            <div class="nm-services-grid">
+              <div class="nm-service-cards reveal">
+                ${serviceCards
+                  .map(
+                    (card) => `
+                  <article class="nm-service-card">
+                    <span aria-hidden="true">${card[0]}</span>
+                    <h3>${card[1]}</h3>
+                  </article>`
+                  )
+                  .join("")}
+              </div>
+
+              <div class="reveal">
+                ${nmSubtitle("What I do")}
+                <h2 class="nm-heading nm-services-heading">Clean Code,</h2>
+                <h2 class="nm-heading nm-services-heading nm-accent">Better Experience</h2>
+                <p class="nm-copy">
+                  I design and build complete web products — responsive front ends,
+                  modular back ends, secure authentication, payments, real-time features
+                  and well-modelled databases. I care about maintainable architecture,
+                  performance and the small details that make an interface feel right.
+                </p>
+              </div>
+            </div>
+
+            <div class="nm-skills reveal">
+              ${nmSubtitle("Technical Skills")}
+              <div class="nm-skills-grid">
+                ${SKILLS.map(
+                  (group) => `
+                  <article class="nm-skill-card">
+                    <h3>${escapeHtml(group.group)}</h3>
+                    <div class="nm-skill-tags">
+                      ${group.items.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}
+                    </div>
+                  </article>`
+                ).join("")}
+              </div>
             </div>
           </div>
-          <div class="repo-grid">${repoCards("All", "")}</div>
-          <div class="repos-more reveal">
-            <a class="btn-outline" href="${PROFILE.github}?tab=repositories" target="_blank" rel="noreferrer">View all on GitHub ↗</a>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="contact" class="site-section site-contact">
-        <div class="contact-cta reveal">
-          <span class="eyebrow">05 — Contact</span>
-          <h2>Let's build something great</h2>
-          <p>I'm currently ${PROFILE.availability.toLowerCase()}. Have a project or a role in mind? I'd love to hear about it.</p>
-          <div class="contact-actions">
-            <a class="btn-primary" href="mailto:${PROFILE.email}">✉ ${PROFILE.email}</a>
-            <a class="btn-outline" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+        <section class="nm-section" id="experience">
+          <div class="nm-container">
+            ${nmSubtitle("Experience")}
+            <div class="nm-timeline">
+              ${EXPERIENCE.map(
+                (role) => `
+                <article class="nm-timeline-item reveal">
+                  <span class="nm-timeline-dot" aria-hidden="true"></span>
+                  <h3>${escapeHtml(role.title)} — ${escapeHtml(role.location)}</h3>
+                  <p class="nm-meta">${escapeHtml(role.period)}</p>
+                  <ul>
+                    ${role.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}
+                  </ul>
+                </article>`
+              ).join("")}
+            </div>
           </div>
-          <div class="contact-methods">
-            <a class="contact-method" href="mailto:${PROFILE.email}"><div class="k">Email</div><div class="v">${PROFILE.email}</div></a>
-            <a class="contact-method" href="tel:${PROFILE.phone.replace(/\s/g, "")}"><div class="k">Phone</div><div class="v">${PROFILE.phone}</div></a>
-            <a class="contact-method" href="https://wa.me/${PROFILE.phone.replace(/[^0-9]/g, "")}" target="_blank" rel="noreferrer"><div class="k">WhatsApp</div><div class="v">Chat with me</div></a>
-            <a class="contact-method" href="${PROFILE.github}" target="_blank" rel="noreferrer"><div class="k">GitHub</div><div class="v">@${PROFILE.githubUser}</div></a>
-            <a class="contact-method" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer"><div class="k">LinkedIn</div><div class="v">hussien-taha</div></a>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <footer class="site-footer">
-        © ${new Date().getFullYear()} ${PROFILE.fullName}. Designed &amp; built with HTML, Tailwind CSS &amp; vanilla JS.
+        <section class="nm-section nm-section--compact" id="education">
+          <div class="nm-container">
+            ${nmSubtitle("Education")}
+            <div class="nm-education-list">
+              ${EDUCATION.map(
+                (item) => `
+                <article class="nm-education-item reveal">
+                  <h3>${escapeHtml(item.degree)}</h3>
+                  <p class="nm-education-org">${escapeHtml(item.org)}</p>
+                  <p class="nm-meta">${escapeHtml(item.period)}${item.grade ? " &nbsp;|&nbsp; " + escapeHtml(item.grade) : ""}</p>
+                </article>`
+              ).join("")}
+            </div>
+            <div class="nm-languages reveal">
+              <h3>Languages</h3>
+              <p>${LANGUAGES.map((lang) => `<strong>${escapeHtml(lang.name)}</strong> <span>— ${escapeHtml(lang.level)}</span>`).join(" &nbsp;·&nbsp; ")}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="nm-section" id="portfolio">
+          <div class="nm-container">
+            ${nmSubtitle("My portfolio")}
+            <div class="nm-project-grid" id="nm-project-grid">
+              ${nmProjectCards(siteShowAllProjects)}
+            </div>
+            <div class="nm-show-more-wrap">
+              <button class="nm-show-more" id="nm-show-more" type="button" aria-expanded="${siteShowAllProjects}">
+                ${siteShowAllProjects ? "Show Less" : "Show More"}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="nm-section" id="contact">
+          <div class="nm-container nm-contact-grid">
+            <div class="reveal">
+              ${nmSubtitle("Contact me")}
+              <h2 class="nm-heading nm-contact-heading">Contact with me</h2>
+              <p class="nm-copy">
+                I will be very happy to hear from you. I am always ready to answer
+                messages about projects, roles and collaboration.
+              </p>
+              <ul class="nm-contact-list">
+                <li><span aria-hidden="true">⌖</span><p>${escapeHtml(PROFILE.location)}</p></li>
+                <li><span aria-hidden="true">✉</span><a href="mailto:${PROFILE.email}">${escapeHtml(PROFILE.email)}</a></li>
+                <li><span aria-hidden="true">☎</span><a href="tel:${phoneHref}">${escapeHtml(PROFILE.phone)}</a></li>
+              </ul>
+              <div class="nm-socials">
+                <a href="${PROFILE.github}" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">GH</a>
+                <a href="${PROFILE.linkedin}" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">in</a>
+                <a href="${whatsappHref}" target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp">WA</a>
+              </div>
+            </div>
+
+            <div class="reveal">
+              <h2 class="nm-form-title">Contact Form</h2>
+              <form class="nm-form" id="nm-contact-form">
+                <label class="nm-sr-only" for="nm-subject">Subject</label>
+                <input id="nm-subject" name="subject" type="text" placeholder="Subject" required />
+                <label class="nm-sr-only" for="nm-name">Your Name</label>
+                <input id="nm-name" name="name" type="text" placeholder="Enter Your Name" autocomplete="name" required />
+                <label class="nm-sr-only" for="nm-email">Your Email</label>
+                <input id="nm-email" name="email" type="email" placeholder="Enter Your Email" autocomplete="email" required />
+                <label class="nm-sr-only" for="nm-message">Your Message</label>
+                <textarea id="nm-message" name="message" rows="5" placeholder="Write Your Message" required></textarea>
+                <button class="nm-btn" type="submit">Send</button>
+                <p class="nm-form-note">This opens your email app with the message ready to send.</p>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="nm-footer">
+        <div class="nm-container">
+          Copyright ©${new Date().getFullYear()} All rights reserved | ${escapeHtml(PROFILE.fullName)}
+        </div>
       </footer>
+
+      <button class="nm-scroll-top" id="nm-scroll-top" type="button" aria-label="Scroll to top" title="Scroll to top" hidden>⌃</button>
     </div>`;
   }
 
   function scrollToSection(id) {
-    const target = document.getElementById(id);
+    const aliases = { skills: "services", projects: "portfolio" };
+    const target = document.getElementById(aliases[id] || id);
     if (!target) return;
-    const y = target.getBoundingClientRect().top + window.pageYOffset - 60;
+    const y = target.getBoundingClientRect().top + window.pageYOffset - 72;
     window.scrollTo({ top: y < 0 ? 0 : y, behavior: "smooth" });
   }
 
@@ -1722,20 +1767,69 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     } else {
       scrollToSection(id);
     }
-    const n = byId("site-nav");
-    if (n) n.classList.remove("open");
+    const nav = byId("site-nav");
+    if (nav) nav.classList.remove("open");
+    const burger = byId("site-burger");
+    if (burger) burger.setAttribute("aria-expanded", "false");
   }
 
   function wireSite() {
     const root = byId("site-root");
     if (!root) return;
-    root.addEventListener("input", (e) => {
-      const s = e.target.closest("#repo-search");
-      if (s) {
-        siteRepoQuery = s.value;
-        renderRepoGrid(root.querySelector(".repos"));
+
+    root.addEventListener("click", (e) => {
+      const showMore = e.target.closest("#nm-show-more");
+      if (showMore) {
+        siteShowAllProjects = !siteShowAllProjects;
+        const grid = byId("nm-project-grid");
+        if (grid) {
+          grid.innerHTML = nmProjectCards(siteShowAllProjects);
+          grid.querySelectorAll(".reveal").forEach((el) => el.classList.add("in-view"));
+        }
+        showMore.textContent = siteShowAllProjects ? "Show Less" : "Show More";
+        showMore.setAttribute("aria-expanded", String(siteShowAllProjects));
+        if (!siteShowAllProjects) scrollToSection("portfolio");
+        return;
       }
+
+      const burger = e.target.closest("#site-burger");
+      if (burger) {
+        const nav = byId("site-nav");
+        const open = nav && nav.classList.toggle("open");
+        burger.setAttribute("aria-expanded", String(!!open));
+        return;
+      }
+
+      const top = e.target.closest("#nm-scroll-top");
+      if (top) window.scrollTo({ top: 0, behavior: "smooth" });
     });
+
+    root.addEventListener("submit", (e) => {
+      const form = e.target.closest("#nm-contact-form");
+      if (!form) return;
+      e.preventDefault();
+      const data = new FormData(form);
+      const subject = String(data.get("subject") || "Portfolio contact");
+      const body = [
+        "Name: " + String(data.get("name") || ""),
+        "Email: " + String(data.get("email") || ""),
+        "",
+        String(data.get("message") || ""),
+      ].join("\n");
+      window.location.href =
+        "mailto:" + PROFILE.email +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+    });
+
+    const onScroll = () => {
+      const nav = byId("site-nav");
+      if (nav) nav.classList.toggle("nm-header--sticky", window.pageYOffset > 80);
+      const top = byId("nm-scroll-top");
+      if (top) top.hidden = window.pageYOffset <= 300 || currentMode !== "site";
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
   function setupSiteObservers() {
@@ -1755,7 +1849,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     reveals.forEach((el) => io.observe(el));
 
@@ -1765,63 +1859,14 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         entries.forEach((en) => {
           if (en.isIntersecting) {
             root
-              .querySelectorAll(".site-links a")
+              .querySelectorAll(".nm-links a[data-scroll]")
               .forEach((a) => a.classList.toggle("active", a.getAttribute("data-scroll") === en.target.id));
           }
         });
       },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
     );
     sections.forEach((s) => spy.observe(s));
-
-    setupTypewriter();
-  }
-
-  const prefersReduced = !!(
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-  const ROLES = [
-    "Full Stack Developer",
-    "React & Next.js Engineer",
-    "NestJS API Builder",
-    "AI-Assisted Developer",
-    "TypeScript Enthusiast",
-    "Problem Solver",
-  ];
-  function setupTypewriter() {
-    const el = document.getElementById("role-type");
-    if (!el) return;
-    if (prefersReduced) {
-      el.textContent = ROLES[0];
-      return;
-    }
-    let i = 0;
-    let j = 0;
-    let deleting = false;
-    function tick() {
-      const word = ROLES[i];
-      if (!deleting) {
-        j++;
-        el.textContent = word.slice(0, j);
-        if (j >= word.length) {
-          deleting = true;
-          setTimeout(tick, 1500);
-          return;
-        }
-        setTimeout(tick, 68);
-      } else {
-        j--;
-        el.textContent = word.slice(0, j);
-        if (j <= 0) {
-          deleting = false;
-          i = (i + 1) % ROLES.length;
-          setTimeout(tick, 320);
-          return;
-        }
-        setTimeout(tick, 38);
-      }
-    }
-    tick();
   }
 
   /* ============================================================
@@ -1837,9 +1882,9 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     [
       ["home", "Home"],
       ["about", "About"],
-      ["skills", "Skills"],
+      ["services", "Services"],
       ["experience", "Experience"],
-      ["projects", "Projects"],
+      ["portfolio", "Portfolio"],
       ["contact", "Contact"],
     ].forEach((s) =>
       cmds.push({ ico: "🌐", label: "Website · " + s[1], hint: "Section", run: () => gotoSite(s[0]) })
@@ -2153,14 +2198,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       if (sc) {
         e.preventDefault();
         gotoSite(sc.getAttribute("data-scroll"));
-        return;
-      }
-      const sfb = e.target.closest(".site-filter");
-      if (sfb) {
-        const wrap = sfb.closest(".repos");
-        wrap.querySelectorAll(".site-filter").forEach((b) => b.classList.toggle("active", b === sfb));
-        siteRepoFilter = sfb.getAttribute("data-lang");
-        renderRepoGrid(wrap);
         return;
       }
       const sburger = e.target.closest("#site-burger");
