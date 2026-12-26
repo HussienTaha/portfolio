@@ -1448,9 +1448,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
      ============================================================ */
   /* v2 is the approved default (also explicit ?v=2); ?v=1 keeps
      the calmer first version available for instant rollback. Both
-     share the same room, data and photo wall. */
-  const cwV2 = new URLSearchParams(location.search).get("v") !== "1";
-  window.__cwVersion = cwV2 ? 2 : 1;
+     share the same room, data and photo wall. ?v=3 is the Digital
+     Universe preview, gated so the default never changes. */
+  const cwParam = new URLSearchParams(location.search).get("v");
+  const cwV3 = cwParam === "3";
+  const cwV2 = !cwV3 && cwParam !== "1";
+  window.__cwVersion = cwV3 ? 3 : cwV2 ? 2 : 1;
   const cwState = {
     progress: 0,
     projectFloat: -1,
@@ -1496,6 +1499,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }));
 
   function renderSite() {
+    if (cwV3) { renderUniverse(); return; }
     const phoneHref = PROFILE.phone.replace(/\s/g, "");
     const whatsappHref = "https://wa.me/" + PROFILE.phone.replace(/[^0-9]/g, "");
     const archiveRepos = REPOS.filter((r) => !PROJECTS.some((p) => p.name === r.name));
@@ -1689,15 +1693,16 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   function scrollToSection(id) {
+    const pfx = cwV3 ? "du-" : "cw-";
     const aliases = {
-      home: "cw-home",
-      about: "cw-about",
-      services: "cw-skills",
-      skills: "cw-skills",
-      experience: "cw-experience",
-      projects: "cw-projects",
-      portfolio: "cw-projects",
-      contact: "cw-contact",
+      home: pfx + "home",
+      about: pfx + "about",
+      services: pfx + "skills",
+      skills: pfx + "skills",
+      experience: pfx + "experience",
+      projects: pfx + "projects",
+      portfolio: pfx + "projects",
+      contact: pfx + "contact",
     };
     const target = document.getElementById(aliases[id] || id);
     if (!target) return;
@@ -1715,6 +1720,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   function wireSite() {
+    if (cwV3) { wireUniverse(); return; }
     const root = byId("site-root");
     if (!root) return;
     root.addEventListener("click", async (e) => {
@@ -1770,6 +1776,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   function setupSiteObservers() {
+    if (cwV3) { setupUniverseObservers(); return; }
     const root = byId("site-root");
     if (!root) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1893,6 +1900,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   async function initCreativeWorkspace() {
+    if (cwV3) { initUniverse(); return; }
     if (cwState.sceneStarted || cwState.sceneFailed) return;
     cwState.sceneStarted = true;
     let THREE;
@@ -2987,13 +2995,895 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   /* ============================================================
+     WEBSITE MODE v3 (preview, ?v=3) — THE DIGITAL UNIVERSE
+     Cinematic midnight universe: identity core, project worlds,
+     skills constellation, experience timeline, contact portal.
+     Rendered only from Hussien's data.js + his nine photos and
+     portrait. Default stays v2; ?v=1 stays v1; IDE/Docs untouched.
+     ============================================================ */
+  const duState = { sceneStarted: false, sceneFailed: false, introDone: false };
+  const duPhotos = [
+    ...Array.from({ length: 9 }, (_, i) => ({
+      src: "photos/photo-" + (i + 1) + ".jpg",
+      label: "Photo " + (i + 1) + " of 9",
+    })),
+    { src: PROFILE.logo, label: "Beach portrait" },
+  ];
+  const duPlanetColors = ["#38bdf8", "#818cf8", "#22d3ee", "#a78bfa", "#60a5fa"];
+  const duSections = [
+    ["home", "Arrival"], ["about", "About"], ["projects", "Projects"],
+    ["skills", "Skills"], ["experience", "Experience"], ["contact", "Contact"],
+  ];
+  window.__duUniverse = { photos: duPhotos.map((p) => p.src), sections: duSections.map((s) => s[0]) };
+
+  function renderUniverse() {
+    const root = byId("site-root");
+    const phoneHref = PROFILE.phone.replace(/\s/g, "");
+    const whatsappHref = "https://wa.me/" + PROFILE.phone.replace(/[^0-9]/g, "");
+    const archiveRepos = REPOS.filter((r) => !PROJECTS.some((p) => p.name === r.name));
+    root.classList.remove("cw-night", "cw-v2");
+    root.classList.add("du-v3");
+    const letters = (w) => w.split("").map((ch) => `<span class="du-letter">${ch}</span>`).join("");
+    root.innerHTML = `
+    <div class="du-shell">
+      <div class="du-fallback-bg" aria-hidden="true"></div>
+      <canvas id="du-stage" aria-hidden="true"></canvas>
+
+      <div class="du-intro" id="du-intro" role="dialog" aria-label="Entering the digital universe">
+        <p class="du-intro-eyebrow">The Digital Universe</p>
+        <div class="du-intro-name">HUSSEIN <em>TAHA</em></div>
+        <div class="du-intro-line"><span id="du-intro-bar"></span></div>
+        <p class="du-intro-status" id="du-intro-status">Entering the universe…</p>
+        <button class="du-btn du-skip" id="du-skip-intro" type="button">Skip intro →</button>
+      </div>
+
+      <div class="du-progress" aria-hidden="true"><span id="du-progress-bar"></span></div>
+      <nav class="du-dots" aria-label="Universe sections">
+        ${duSections.map(([id, label], i) => `<button type="button" data-scroll="${id}" data-du-dot="${id}" aria-label="${label}"><span>${String(i + 1).padStart(2, "0")}</span><i></i></button>`).join("")}
+      </nav>
+      <div class="du-toast" id="du-toast" role="status" aria-live="polite"></div>
+      <div class="du-tip" id="du-tip" aria-hidden="true"></div>
+
+      <nav class="du-nav" aria-label="Main navigation">
+        <a class="du-brand" data-scroll="home" href="#"><span class="du-brand-mark">HT</span> Hussein <b>Taha</b><span class="du-badge">v3 preview</span></a>
+        <div class="du-links">
+          <a data-scroll="about" href="#">About</a>
+          <a data-scroll="projects" href="#">Projects</a>
+          <a data-scroll="skills" href="#">Skills</a>
+          <a data-scroll="experience" href="#">Experience</a>
+          <a data-scroll="contact" href="#">Contact</a>
+        </div>
+      </nav>
+
+      <main class="du-main">
+        <section class="du-section du-arrival" id="du-home">
+          <div class="du-hero">
+            <p class="du-eyebrow reveal">Scene 01 — The Arrival · The Digital Universe</p>
+            <h1 class="du-hero-title" aria-label="Hussein Taha"><span aria-hidden="true">${letters("HUSSEIN")}<br /><em>${letters("TAHA")}</em></span></h1>
+            <p class="du-role reveal">${escapeHtml(PROFILE.title)} — React · Next.js · NestJS · TypeScript</p>
+            <p class="du-lede reveal">I build scalable web platforms, robust APIs and responsive interfaces
+              from ${escapeHtml(PROFILE.location)} — three years in tech, end to end.
+              Scroll, and travel through the universe behind the work.</p>
+            <div class="du-btn-row reveal">
+              <a class="du-btn du-btn--solid" data-scroll="about" href="#">Enter the universe</a>
+              <a class="du-btn" data-scroll="projects" href="#">Project worlds</a>
+              <a class="du-btn" href="${RESUME_URL}" download>Download CV</a>
+            </div>
+            <p class="du-availability reveal"><span class="du-pulse-dot"></span>${escapeHtml(PROFILE.availability)} · ${escapeHtml(PROFILE.location)}</p>
+          </div>
+          <button class="du-scroll-cue" type="button" data-scroll="about" aria-label="Scroll to About"><span></span>Scroll to travel</button>
+        </section>
+
+        <section class="du-section" id="du-about">
+          <div class="du-col du-col--right du-panel reveal">
+            <p class="du-eyebrow">Scene 02 — My Universe · About</p>
+            <h2>The identity<br /><em>behind the core.</em></h2>
+            <p>${escapeHtml(PROFILE.summary)}</p>
+            <div class="du-stats">
+              <div><b>${REPOS.length}+</b><span>Public projects</span></div>
+              <div><b>3</b><span>Years in tech</span></div>
+              <div><b>2025</b><span>B.Sc. Software Eng.</span></div>
+              <div><b>${SKILLS.reduce((n, g) => n + g.items.length, 0)}</b><span>Technologies</span></div>
+            </div>
+            <p class="du-holo-label">Holograms of the traveler — tap a photo</p>
+            <div class="du-holo-grid">
+              ${duPhotos.map((p, i) => `<button type="button" class="du-holo" data-du-photo="${i}" aria-label="Open ${escapeHtml(p.label)}"><img src="${p.src}" alt="Hussein Taha — ${escapeHtml(p.label)}" loading="lazy" /><span>${escapeHtml(p.label)}</span></button>`).join("")}
+            </div>
+          </div>
+        </section>
+
+        <div id="du-projects">
+          <section class="du-section du-projects-intro">
+            <div class="du-col du-panel reveal">
+              <p class="du-eyebrow">Scene 03 — Projects as Living Worlds</p>
+              <h2>Five worlds,<br /><em>built for real.</em></h2>
+              <p>Every featured project is its own planet in this universe. Keep scrolling —
+                the camera travels to each world, or tap a planet to fly straight there.</p>
+            </div>
+          </section>
+          ${PROJECTS.map((p, i) => `
+          <section class="du-section du-project" data-du-project="${i}">
+            <div class="du-col ${i % 2 ? "du-col--right" : ""} du-panel reveal">
+              <p class="du-num"><span class="du-planet-dot" style="--planet:${duPlanetColors[i]}"></span>World ${String(i + 1).padStart(2, "0")} / ${String(PROJECTS.length).padStart(2, "0")} · ${escapeHtml(p.language)}</p>
+              <h3>${escapeHtml(p.name)}</h3>
+              <p>${escapeHtml(p.description)}</p>
+              <div class="du-tags">${p.tech.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>
+              <a class="du-visit" href="${gh(p.repo)}" target="_blank" rel="noreferrer">Enter this world on GitHub →</a>
+            </div>
+          </section>`).join("")}
+          <section class="du-section">
+            <div class="du-col du-panel reveal">
+              <p class="du-num">The outer belt</p>
+              <h3>More worlds in orbit</h3>
+              <p>Smaller builds, experiments and practice projects — every other public repository.</p>
+              <div class="du-archive">
+                ${archiveRepos.map((r) => `<a href="${gh(r.name)}" target="_blank" rel="noreferrer" title="${escapeHtml(r.description || r.name)}">${escapeHtml(r.name)}</a>`).join("")}
+              </div>
+              <p style="margin-top:1.4rem"><a class="du-visit" href="${PROFILE.github}?tab=repositories" target="_blank" rel="noreferrer">All repositories on GitHub →</a></p>
+            </div>
+          </section>
+        </div>
+
+        <section class="du-section" id="du-skills">
+          <div class="du-col du-col--right du-col--wide du-panel reveal">
+            <p class="du-eyebrow">Scene 04 — Skills Constellation</p>
+            <h2>A constellation<br /><em>of craft.</em></h2>
+            <p class="du-constellation-readout" id="du-skill-readout" aria-live="polite">Hover or tap a star to name it.</p>
+            <div class="du-skills-grid">
+              ${SKILLS.map((g) => `
+              <div><h4>${escapeHtml(g.group)}</h4><div class="du-chips">
+                ${g.items.map((t) => `<button type="button" class="du-chip" data-du-skill="${escapeHtml(t)}" data-du-group="${escapeHtml(g.group)}">${escapeHtml(t)}</button>`).join("")}
+              </div></div>`).join("")}
+              <div><h4>Spoken</h4><div class="du-chips">
+                ${LANGUAGES.map((l) => `<button type="button" class="du-chip" data-du-skill="${escapeHtml(l.name)}" data-du-group="Spoken · ${escapeHtml(l.level)}">${escapeHtml(l.name)} (${escapeHtml(l.level.toLowerCase())})</button>`).join("")}
+              </div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="du-section" id="du-experience">
+          <div class="du-col du-col--wide du-panel reveal">
+            <p class="du-eyebrow">Scene 05 — Experience Timeline</p>
+            <h2>The journey<br /><em>through space.</em></h2>
+            <div class="du-timeline">
+              ${EXPERIENCE.map((r) => `
+              <article>
+                <p class="du-when">${escapeHtml(r.period)}</p>
+                <h4>${escapeHtml(r.title)}</h4>
+                <p class="du-org">${escapeHtml(r.location)}</p>
+                <ul>${r.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
+              </article>`).join("")}
+            </div>
+            <div class="du-education">
+              <p class="du-eyebrow">Education milestones</p>
+              ${EDUCATION.map((e) => `
+              <h4>${escapeHtml(e.degree)}</h4>
+              <p>${escapeHtml(e.org)} · ${escapeHtml(e.period)}${e.grade ? " · " + escapeHtml(e.grade) : ""}</p>`).join("")}
+            </div>
+          </div>
+        </section>
+
+        <section class="du-section du-contact" id="du-contact">
+          <div class="du-col du-panel du-portal-panel reveal">
+            <p class="du-eyebrow">Scene 06 — Contact Portal</p>
+            <h2>Step through<br /><em>the portal.</em></h2>
+            <p>The journey ends where the next one begins. ${escapeHtml(PROFILE.availability)} ·
+              ${escapeHtml(PROFILE.location)} · ${escapeHtml(PROFILE.email)}</p>
+            <div class="du-btn-row">
+              <button class="du-btn du-btn--solid" id="du-copy-email" type="button">Copy my email</button>
+              <a class="du-btn" href="${PROFILE.github}" target="_blank" rel="noreferrer">GitHub</a>
+              <a class="du-btn" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a class="du-btn" href="${whatsappHref}" target="_blank" rel="noreferrer">WhatsApp</a>
+              <a class="du-btn" href="tel:${phoneHref}">${escapeHtml(PROFILE.phone)}</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="du-hint">✦ Move your cursor — the universe follows. Tap a hologram photo or a project planet.</div>
+      <div class="du-lightbox" id="du-lightbox" role="dialog" aria-label="Photo hologram" hidden>
+        <figure>
+          <img id="du-lightbox-img" alt="" />
+          <figcaption><b id="du-lightbox-title"></b><span id="du-lightbox-meta"></span></figcaption>
+        </figure>
+        <div class="du-lightbox-btns">
+          <button id="du-photo-prev" type="button">← Prev</button>
+          <button id="du-photo-next" type="button">Next →</button>
+          <button id="du-photo-close" type="button">✕ Back to the universe</button>
+        </div>
+      </div>
+
+      <footer class="du-footer">
+        ${escapeHtml(PROFILE.fullName)} · ${escapeHtml(PROFILE.location)} · The Digital Universe — built with Three.js
+      </footer>
+    </div>`;
+  }
+
+  let duPhotoIndex = 0;
+  function duOpenPhoto(i) {
+    duPhotoIndex = (i + duPhotos.length) % duPhotos.length;
+    const box = byId("du-lightbox");
+    if (!box) return;
+    const p = duPhotos[duPhotoIndex];
+    byId("du-lightbox-img").src = p.src;
+    byId("du-lightbox-img").alt = "Hussein Taha — " + p.label;
+    byId("du-lightbox-title").textContent = "Hussein Taha";
+    byId("du-lightbox-meta").textContent =
+      p.label + " · " + (duPhotoIndex + 1) + " / " + duPhotos.length + " · ← → to browse · Esc to return";
+    box.hidden = false;
+    requestAnimationFrame(() => box.classList.add("open"));
+  }
+  function duClosePhoto() {
+    const box = byId("du-lightbox");
+    if (!box) return;
+    box.classList.remove("open");
+    box.hidden = true;
+  }
+  function duToast(msg) {
+    const t = byId("du-toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(duToast._h);
+    duToast._h = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  function duDismissIntro(scrollOn) {
+    if (duState.introDone) return;
+    duState.introDone = true;
+    const intro = byId("du-intro");
+    if (intro) {
+      intro.classList.add("done");
+      setTimeout(() => intro.remove(), 900);
+    }
+    if (scrollOn) gotoSite("about");
+  }
+
+  function wireUniverse() {
+    const root = byId("site-root");
+    if (!root) return;
+    root.addEventListener("click", async (e) => {
+      if (e.target.closest("#du-skip-intro")) { duDismissIntro(true); return; }
+      const holo = e.target.closest("[data-du-photo]");
+      if (holo) { duOpenPhoto(Number(holo.getAttribute("data-du-photo"))); return; }
+      if (e.target.closest("#du-photo-close")) { duClosePhoto(); return; }
+      if (e.target.closest("#du-photo-prev")) { duOpenPhoto(duPhotoIndex - 1); return; }
+      if (e.target.closest("#du-photo-next")) { duOpenPhoto(duPhotoIndex + 1); return; }
+      if (e.target.id === "du-lightbox") { duClosePhoto(); return; }
+      const copy = e.target.closest("#du-copy-email");
+      if (copy) {
+        try {
+          await navigator.clipboard.writeText(PROFILE.email);
+          copy.textContent = "Email copied ✓";
+          duToast("Email copied — see you on the other side of the portal ✦");
+          cwEmailBurst(copy);
+        } catch (_) {
+          copy.textContent = PROFILE.email;
+        }
+        setTimeout(() => (copy.textContent = "Copy my email"), 2600);
+      }
+    });
+    const readout = () => byId("du-skill-readout");
+    root.addEventListener("pointerover", (e) => {
+      const chip = e.target.closest("[data-du-skill]");
+      if (chip && readout()) {
+        readout().textContent = "✦ " + chip.getAttribute("data-du-skill") + " — " + chip.getAttribute("data-du-group");
+      }
+    });
+    root.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-du-skill]");
+      if (chip && readout()) {
+        readout().textContent = "✦ " + chip.getAttribute("data-du-skill") + " — " + chip.getAttribute("data-du-group");
+      }
+    });
+    addEventListener("keydown", (e) => {
+      if (currentMode !== "site") return;
+      const box = byId("du-lightbox");
+      if (box && !box.hidden) {
+        if (e.key === "Escape") duClosePhoto();
+        if (e.key === "ArrowRight") duOpenPhoto(duPhotoIndex + 1);
+        if (e.key === "ArrowLeft") duOpenPhoto(duPhotoIndex - 1);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      const idx = ["1", "2", "3", "4", "5", "6"].indexOf(e.key);
+      if (idx >= 0) gotoSite(duSections[idx][0]);
+    });
+  }
+
+  function setupUniverseObservers() {
+    const root = byId("site-root");
+    if (!root) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) duDismissIntro(false);
+    else setTimeout(() => duDismissIntro(false), 3400);
+    const bar = byId("du-progress-bar");
+    const hint = byId("du-hint");
+    let hintTimedOut = false;
+    setTimeout(() => { hintTimedOut = true; onScroll(); }, 12000);
+    const dots = Array.prototype.slice.call(root.querySelectorAll("[data-du-dot]"));
+    const onScroll = () => {
+      if (currentMode !== "site") return;
+      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const p = Math.min(1, Math.max(0, window.pageYOffset / max));
+      if (bar) bar.style.transform = `scaleX(${p})`;
+      let active = 0;
+      duSections.forEach(([id], i) => {
+        const el = document.getElementById("du-" + id);
+        if (el && el.getBoundingClientRect().top <= innerHeight * 0.45) active = i;
+      });
+      dots.forEach((d, i) => d.classList.toggle("active", i === active));
+      root.querySelectorAll(".du-links a[data-scroll]").forEach((a) =>
+        a.classList.toggle("active", a.getAttribute("data-scroll") === duSections[active][0]));
+      if (hint) hint.style.opacity = window.pageYOffset < innerHeight * 0.4 && !hintTimedOut ? "1" : "0";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    window.__cwRefreshChrome = onScroll;
+    onScroll();
+
+    const reveals = Array.prototype.slice.call(root.querySelectorAll(".reveal"));
+    if (window.gsap && !reduced) {
+      window.gsap.fromTo(".du-letter",
+        { opacity: 0, y: 80, rotateX: -80, filter: "blur(8px)" },
+        { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: 1.2, ease: "power3.out", stagger: 0.05, delay: 0.9 });
+    }
+    if (window.gsap && window.ScrollTrigger && !reduced) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      reveals.forEach((el) => {
+        window.gsap.fromTo(el,
+          { opacity: 0, y: 54, filter: "blur(12px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.25, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 88%" } });
+      });
+    } else if ("IntersectionObserver" in window && !reduced) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add("in-view"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.1 });
+      reveals.forEach((el) => io.observe(el));
+    } else {
+      reveals.forEach((el) => el.classList.add("in-view"));
+    }
+  }
+
+  async function initUniverse() {
+    if (duState.sceneStarted || duState.sceneFailed) return;
+    duState.sceneStarted = true;
+    let THREE;
+    try {
+      THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+    } catch (e) {
+      duState.sceneFailed = true;
+      duSceneUnavailable();
+      return;
+    }
+    try {
+      runUniverse(THREE);
+    } catch (e) {
+      duState.sceneFailed = true;
+      duSceneUnavailable();
+    }
+  }
+  function duSceneUnavailable() {
+    const canvas = byId("du-stage");
+    if (canvas) canvas.style.display = "none";
+    const hint = byId("du-hint");
+    if (hint) hint.style.display = "none";
+    duDismissIntro(false);
+  }
+
+  function runUniverse(THREE) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = innerWidth < 820;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: byId("du-stage"), antialias: true, alpha: true });
+    } catch (e) { byId("du-stage").style.display = "none"; throw e; }
+    let pixelRatio = Math.min(devicePixelRatio || 1, isMobile ? 1.4 : 1.8);
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const loadManager = new THREE.LoadingManager();
+    loadManager.onProgress = (url, loaded, total) => {
+      const pct = total ? Math.round((loaded / total) * 100) : 100;
+      const barEl = byId("du-intro-bar");
+      const status = byId("du-intro-status");
+      if (barEl) barEl.style.width = pct + "%";
+      if (status) status.textContent = "Entering the universe… " + pct + "%";
+    };
+    loadManager.onLoad = () => {
+      const barEl = byId("du-intro-bar");
+      if (barEl) barEl.style.width = "100%";
+      setTimeout(() => duDismissIntro(false), reduced ? 0 : 1100);
+    };
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x04061a, 0.016);
+    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 220);
+    camera.position.set(0, 0.6, 11);
+
+    scene.add(new THREE.HemisphereLight(0x8fb7ff, 0x1b1040, 0.9));
+    const keyLight = new THREE.PointLight(0x38bdf8, 260, 90, 1.8);
+    keyLight.position.set(6, 7, 8);
+    scene.add(keyLight);
+    const violetLight = new THREE.PointLight(0x8b5cf6, 220, 90, 1.8);
+    violetLight.position.set(-8, -4, -6);
+    scene.add(violetLight);
+
+    const glowTexture = (inner, outer) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grad.addColorStop(0, inner);
+      grad.addColorStop(0.4, outer);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    };
+    const addNebula = (x, y, z, scale, inner, outer, opacity) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture(inner, outer), transparent: true, opacity,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      }));
+      s.position.set(x, y, z);
+      s.scale.set(scale, scale, 1);
+      scene.add(s);
+      return s;
+    };
+    addNebula(-14, 6, -26, 46, "rgba(56,130,246,.55)", "rgba(76,29,149,.28)", 0.5);
+    addNebula(16, -8, -58, 58, "rgba(139,92,246,.5)", "rgba(30,27,120,.3)", 0.46);
+    addNebula(-16, 9, -96, 54, "rgba(34,211,238,.42)", "rgba(76,29,149,.26)", 0.42);
+    addNebula(0, 2, -126, 44, "rgba(129,140,248,.55)", "rgba(56,189,248,.2)", 0.5);
+
+    /* starfield + drifting dust */
+    const makePoints = (count, spread, size, color, opacity) => {
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * spread[0];
+        pos[i * 3 + 1] = (Math.random() - 0.5) * spread[1];
+        pos[i * 3 + 2] = 14 - Math.random() * spread[2];
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        size, color, transparent: true, opacity, depthWrite: false,
+        blending: THREE.AdditiveBlending, sizeAttenuation: true,
+      }));
+      scene.add(pts);
+      return pts;
+    };
+    const stars = makePoints(isMobile ? 900 : 2200, [90, 55, 165], 0.14, 0xcfe4ff, 0.9);
+    const dust = makePoints(isMobile ? 260 : 650, [46, 30, 150], 0.07, 0x93c5fd, 0.55);
+
+    /* ---- Scene 01: the identity core ---- */
+    const core = new THREE.Group();
+    scene.add(core);
+    const coreShader = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        varying vec3 vNormal; varying vec3 vView;
+        void main(){
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        uniform float uTime; varying vec3 vNormal; varying vec3 vView;
+        void main(){
+          float fresnel = pow(1.0 - abs(dot(vNormal, vView)), 2.2);
+          float pulse = 0.5 + 0.5 * sin(uTime * 1.4);
+          vec3 deep = vec3(0.02, 0.05, 0.22);
+          vec3 blue = vec3(0.10, 0.55, 1.0);
+          vec3 violet = vec3(0.55, 0.30, 1.0);
+          vec3 col = mix(deep, blue, fresnel);
+          col = mix(col, violet, fresnel * (0.35 + 0.3 * pulse));
+          col += vec3(0.25, 0.75, 1.0) * pow(fresnel, 3.0) * (0.7 + 0.5 * pulse);
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    });
+    const coreBall = new THREE.Mesh(new THREE.IcosahedronGeometry(2.15, 5), coreShader);
+    core.add(coreBall);
+    const coreWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.42, 2),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.28 })
+    );
+    core.add(coreWire);
+    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture("rgba(125,211,252,.9)", "rgba(99,102,241,.35)"),
+      transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    coreGlow.scale.set(11, 11, 1);
+    core.add(coreGlow);
+    const rings = [];
+    [[3.4, 0x38bdf8, 1.15, 0.3], [4.05, 0x8b5cf6, 1.35, -0.5], [4.7, 0x22d3ee, 0.9, 0.9]].forEach(([r, color, rx, rz]) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.022, 10, 160),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending })
+      );
+      ring.rotation.set(rx, 0, rz);
+      core.add(ring);
+      rings.push(ring);
+    });
+
+    /* Hussien's photos as holograms orbiting the core */
+    const texLoader = new THREE.TextureLoader(loadManager);
+    const photoOrbit = new THREE.Group();
+    scene.add(photoOrbit);
+    const photoMeshes = duPhotos.map((p, i) => {
+      const tex = texLoader.load(p.src);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const frame = new THREE.Group();
+      const img = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.05, 1.32),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96, side: THREE.DoubleSide })
+      );
+      const border = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.17, 1.44),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x8b5cf6 : 0x38bdf8, transparent: true, opacity: 0.5, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      border.position.z = -0.015;
+      img.userData = { kind: "photo", index: i, label: "Hussein Taha · " + p.label };
+      frame.add(border, img);
+      const angle = (i / duPhotos.length) * Math.PI * 2;
+      frame.userData = { angle, radius: 5.6, speed: 0.05 + (i % 3) * 0.012, bob: Math.random() * Math.PI * 2 };
+      photoOrbit.add(frame);
+      return { frame, img };
+    });
+
+    /* ---- Scene 02: about world ---- */
+    const makePlanet = (radius, colorHex, x, y, z, withRing) => {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      const ball = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 48, 32),
+        new THREE.MeshStandardMaterial({
+          color: new THREE.Color(colorHex), roughness: 0.32, metalness: 0.25,
+          emissive: new THREE.Color(colorHex), emissiveIntensity: 0.22,
+        })
+      );
+      group.add(ball);
+      const wire = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(radius * 1.14, 2),
+        new THREE.MeshBasicMaterial({ color: colorHex, wireframe: true, transparent: true, opacity: 0.16 })
+      );
+      group.add(wire);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture("rgba(165,243,252,.75)", "rgba(99,102,241,.28)"),
+        transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending,
+      }));
+      glow.scale.set(radius * 4.6, radius * 4.6, 1);
+      group.add(glow);
+      if (withRing) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(radius * 1.65, 0.03, 10, 140),
+          new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })
+        );
+        ring.rotation.set(1.25, 0, 0.35);
+        group.add(ring);
+      }
+      scene.add(group);
+      return { group, ball, wire };
+    };
+    const aboutWorld = makePlanet(1.9, "#7c6cf8", -7.5, 0.6, -20, true);
+
+    /* ---- Scene 03: project worlds ---- */
+    const projectWorlds = PROJECTS.map((p, i) => {
+      const side = i % 2 ? 1 : -1;
+      const w = makePlanet(1.55 - i * 0.06, duPlanetColors[i], side * 6.4, (i % 3 - 1) * 1.1, -36 - i * 11, i % 2 === 0);
+      w.ball.userData = { kind: "project", index: i, label: p.name + " — tap to fly there" };
+      return w;
+    });
+
+    /* ---- Scene 04: skills constellation ---- */
+    const constellation = new THREE.Group();
+    constellation.position.set(0, 0.5, -96);
+    scene.add(constellation);
+    const skillNodes = [];
+    SKILLS.forEach((g, gi) => {
+      const cx = (gi - (SKILLS.length - 1) / 2) * 5.4;
+      const cy = (gi % 2 ? 2.2 : -1.6);
+      g.items.forEach((name, ii) => {
+        const a = (ii / Math.max(1, g.items.length)) * Math.PI * 2;
+        const r = 1.5 + (ii % 3) * 0.55;
+        skillNodes.push({
+          name, group: g.group,
+          pos: new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.72, (Math.random() - 0.5) * 2.4),
+        });
+      });
+    });
+    const nodePos = new Float32Array(skillNodes.length * 3);
+    skillNodes.forEach((n, i) => { nodePos.set([n.pos.x, n.pos.y, n.pos.z], i * 3); });
+    const nodeGeo = new THREE.BufferGeometry();
+    nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
+    const nodePoints = new THREE.Points(nodeGeo, new THREE.PointsMaterial({
+      size: 0.34, color: 0x7dd3fc, transparent: true, opacity: 0.95,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    constellation.add(nodePoints);
+    const linePts = [];
+    let nodeCursor = 0;
+    SKILLS.forEach((g) => {
+      for (let i = 0; i < g.items.length - 1; i++) {
+        linePts.push(skillNodes[nodeCursor + i].pos, skillNodes[nodeCursor + i + 1].pos);
+      }
+      nodeCursor += g.items.length;
+    });
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+    constellation.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+      color: 0x6366f1, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending,
+    })));
+    const constGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture("rgba(129,140,248,.6)", "rgba(56,189,248,.2)"),
+      transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    constGlow.scale.set(30, 16, 1);
+    constellation.add(constGlow);
+
+    /* ---- Scene 05: experience timeline beam ---- */
+    const timeline = new THREE.Group();
+    timeline.position.set(6.8, 0, -112);
+    scene.add(timeline);
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 15, 8),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending })
+    );
+    beam.rotation.z = Math.PI / 2.6;
+    timeline.add(beam);
+    const milestones = [];
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4 - 0.5;
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.42 - Math.abs(t) * 0.2),
+        new THREE.MeshStandardMaterial({
+          color: i % 2 ? 0x8b5cf6 : 0x38bdf8, emissive: i % 2 ? 0x8b5cf6 : 0x38bdf8,
+          emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.3,
+        })
+      );
+      m.position.set(Math.sin(Math.PI / 2.6) * t * 15 * -1, Math.cos(Math.PI / 2.6) * t * 15, 0);
+      timeline.add(m);
+      milestones.push(m);
+    }
+
+    /* ---- Scene 06: contact portal ---- */
+    const portal = new THREE.Group();
+    portal.position.set(0, 0.4, -130);
+    scene.add(portal);
+    const portalRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.6, 0.14, 18, 180),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x2563eb, emissiveIntensity: 1.1, roughness: 0.2, metalness: 0.5 })
+    );
+    portal.add(portalRing);
+    const portalRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(4.25, 0.05, 12, 180),
+      new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending })
+    );
+    portal.add(portalRing2);
+    const portalDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(3.45, 64),
+      new THREE.MeshBasicMaterial({
+        map: glowTexture("rgba(224,242,254,.95)", "rgba(99,102,241,.55)"),
+        transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      })
+    );
+    portal.add(portalDisc);
+    const portalGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture("rgba(147,197,253,.9)", "rgba(139,92,246,.35)"),
+      transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    portalGlow.scale.set(17, 17, 1);
+    portal.add(portalGlow);
+
+    /* camera journey keyed to section offsets */
+    const stopsDef = [
+      ["du-home", new THREE.Vector3(0, 0.6, 11), new THREE.Vector3(0, 0.2, 0)],
+      ["du-about", new THREE.Vector3(-3.4, 0.8, -11), new THREE.Vector3(-7.5, 0.6, -20)],
+      ...PROJECTS.map((p, i) => [
+        null,
+        new THREE.Vector3((i % 2 ? 1 : -1) * 2.6, 0.7, -28.5 - i * 11),
+        new THREE.Vector3((i % 2 ? 1 : -1) * 6.4, (i % 3 - 1) * 1.1, -36 - i * 11),
+      ]),
+      ["du-skills", new THREE.Vector3(0, 1.2, -84), new THREE.Vector3(0, 0.5, -96)],
+      ["du-experience", new THREE.Vector3(1.5, 0.9, -103), new THREE.Vector3(6.8, 0, -112)],
+      ["du-contact", new THREE.Vector3(0, 0.5, -119), new THREE.Vector3(0, 0.4, -130)],
+    ];
+    let stops = [];
+    const measureStops = () => {
+      const projectEls = document.querySelectorAll("[data-du-project]");
+      stops = stopsDef.map(([id, pos, look], i) => {
+        let el = id ? document.getElementById(id) : projectEls[i - 2];
+        const y = el ? el.getBoundingClientRect().top + window.pageYOffset : i * innerHeight;
+        return { y, pos, look };
+      }).sort((a, b) => a.y - b.y);
+    };
+    measureStops();
+    setTimeout(measureStops, 600);
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      measureStops();
+    });
+
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    if (!reduced && matchMedia("(pointer: fine)").matches) {
+      addEventListener("pointermove", (e) => {
+        mouse.tx = (e.clientX / innerWidth - 0.5) * 2;
+        mouse.ty = (e.clientY / innerHeight - 0.5) * 2;
+      }, { passive: true });
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const clickables = [
+      ...photoMeshes.map((p) => p.img),
+      ...projectWorlds.map((w) => w.ball),
+    ];
+    const tip = byId("du-tip");
+    let downPos = null;
+    const pick = (e) => {
+      pointer.x = (e.clientX / innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickables, false);
+      return hits.length ? hits[0].object : null;
+    };
+    addEventListener("pointerdown", (e) => { if (currentMode === "site") downPos = [e.clientX, e.clientY]; }, { passive: true });
+    addEventListener("pointerup", (e) => {
+      if (currentMode !== "site" || !downPos) return;
+      const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
+      downPos = null;
+      if (moved > 6 || e.target.closest("a, button, .du-nav, .du-panel, .du-lightbox, .du-intro")) return;
+      const hit = pick(e);
+      if (!hit) return;
+      if (hit.userData.kind === "photo") duOpenPhoto(hit.userData.index);
+      else if (hit.userData.kind === "project") {
+        const el = document.querySelector(`[data-du-project="${hit.userData.index}"]`);
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset, behavior: "smooth" });
+      }
+    }, { passive: true });
+    addEventListener("pointermove", (e) => {
+      if (currentMode !== "site" || !tip || reduced) return;
+      if (e.target.closest("a, button, .du-nav, .du-panel, .du-lightbox, .du-intro")) {
+        tip.style.opacity = "0";
+        document.body.style.cursor = "";
+        return;
+      }
+      const hit = pick(e);
+      if (hit) {
+        tip.textContent = hit.userData.label;
+        tip.style.left = e.clientX + 16 + "px";
+        tip.style.top = e.clientY + 16 + "px";
+        tip.style.opacity = "1";
+        document.body.style.cursor = "pointer";
+      } else {
+        tip.style.opacity = "0";
+        document.body.style.cursor = "";
+      }
+    }, { passive: true });
+
+    const smooth = (t) => t * t * (3 - 2 * t);
+    const camPos = new THREE.Vector3().copy(stopsDef[0][1]);
+    const camLook = new THREE.Vector3().copy(stopsDef[0][2]);
+    const targetPos = new THREE.Vector3();
+    const targetLook = new THREE.Vector3();
+    const clock = new THREE.Clock();
+    let frames = 0, slowTime = 0, qualityStep = 0;
+
+    const animate = () => {
+      requestAnimationFrame(animate);
+      if (currentMode !== "site" || document.hidden) return;
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      /* scroll-driven camera travel */
+      const y = window.pageYOffset;
+      let a = stops[0], b = stops[stops.length - 1];
+      for (let i = 0; i < stops.length - 1; i++) {
+        if (y >= stops[i].y && y <= stops[i + 1].y) { a = stops[i]; b = stops[i + 1]; break; }
+        if (y > stops[i + 1].y) { a = stops[i + 1]; b = stops[i + 1]; }
+      }
+      const span = Math.max(1, b.y - a.y);
+      const k = smooth(Math.min(1, Math.max(0, (y - a.y) / span)));
+      targetPos.lerpVectors(a.pos, b.pos, k);
+      targetLook.lerpVectors(a.look, b.look, k);
+      mouse.x += (mouse.tx - mouse.x) * 0.045;
+      mouse.y += (mouse.ty - mouse.y) * 0.045;
+      if (!reduced) {
+        targetPos.x += mouse.x * 0.85;
+        targetPos.y += -mouse.y * 0.55 + Math.sin(t * 0.5) * 0.12;
+      }
+      const ease = reduced ? 1 : 0.055;
+      camPos.lerp(targetPos, ease);
+      camLook.lerp(targetLook, ease);
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+
+      if (!reduced) {
+        coreShader.uniforms.uTime.value = t;
+        coreBall.rotation.y = t * 0.12;
+        coreBall.rotation.x = Math.sin(t * 0.3) * 0.18;
+        coreWire.rotation.y = -t * 0.07;
+        coreWire.rotation.z = t * 0.04;
+        core.position.y = Math.sin(t * 0.7) * 0.22;
+        coreGlow.material.opacity = 0.62 + Math.sin(t * 1.4) * 0.16;
+        rings.forEach((r, i) => { r.rotation.z += dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1); });
+        photoMeshes.forEach(({ frame }) => {
+          const u = frame.userData;
+          const ang = u.angle + t * u.speed;
+          frame.position.set(
+            Math.cos(ang) * u.radius,
+            Math.sin(t * 0.6 + u.bob) * 0.55 + Math.sin(ang * 2) * 0.7,
+            Math.sin(ang) * u.radius * 0.55
+          );
+          frame.lookAt(camera.position);
+        });
+        aboutWorld.ball.rotation.y = t * 0.16;
+        aboutWorld.wire.rotation.y = -t * 0.08;
+        aboutWorld.group.position.y = 0.6 + Math.sin(t * 0.55) * 0.3;
+        projectWorlds.forEach((w, i) => {
+          w.ball.rotation.y = t * (0.14 + i * 0.02);
+          w.wire.rotation.y = -t * 0.07;
+          w.group.position.y = (i % 3 - 1) * 1.1 + Math.sin(t * 0.5 + i * 1.7) * 0.28;
+        });
+        constellation.rotation.y = Math.sin(t * 0.11) * 0.16;
+        nodePoints.material.opacity = 0.78 + Math.sin(t * 2.1) * 0.2;
+        milestones.forEach((m, i) => {
+          m.rotation.y = t * (0.5 + i * 0.12);
+          m.rotation.x = t * 0.3;
+          const s = 1 + Math.sin(t * 1.6 + i) * 0.12;
+          m.scale.set(s, s, s);
+        });
+        portalRing.rotation.z = t * 0.22;
+        portalRing2.rotation.z = -t * 0.14;
+        portalDisc.material.opacity = 0.72 + Math.sin(t * 1.8) * 0.18;
+        portalGlow.material.opacity = 0.66 + Math.sin(t * 1.8) * 0.2;
+        stars.rotation.y = t * 0.004;
+        dust.rotation.y = -t * 0.006;
+        dust.position.y = Math.sin(t * 0.24) * 0.5;
+      } else {
+        photoMeshes.forEach(({ frame }) => {
+          const u = frame.userData;
+          frame.position.set(Math.cos(u.angle) * u.radius, Math.sin(u.angle * 2) * 0.7, Math.sin(u.angle) * u.radius * 0.55);
+          frame.lookAt(camera.position);
+        });
+      }
+
+      /* adaptive quality: shed pixel ratio, then dust, if slow */
+      frames++;
+      slowTime += dt;
+      if (frames >= 90) {
+        const fps = frames / Math.max(0.001, slowTime);
+        frames = 0; slowTime = 0;
+        if (fps < 34 && qualityStep < 3) {
+          qualityStep++;
+          if (qualityStep === 1) { pixelRatio = Math.max(1, pixelRatio - 0.35); renderer.setPixelRatio(pixelRatio); }
+          else if (qualityStep === 2) { dust.visible = false; }
+          else { pixelRatio = 1; renderer.setPixelRatio(1); stars.material.opacity = 0.6; }
+        }
+      }
+
+      renderer.render(scene, camera);
+    };
+    animate();
+    window.__duSceneReady = true;
+  }
+
+  /* ============================================================
      MODE + THEME
      ============================================================ */
   const cwModeScroll = { site: 0, ide: 0, docs: 0 };
-  if (cwV2) window.__cwModeScroll = cwModeScroll;
+  if (cwV2 || cwV3) window.__cwModeScroll = cwModeScroll;
 
   function setMode(mode) {
-    if (cwV2 && currentMode !== mode) {
+    if ((cwV2 || cwV3) && currentMode !== mode) {
       cwModeScroll[currentMode] = window.pageYOffset || 0;
     }
     currentMode = mode;
@@ -3013,7 +3903,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
 
-    if (cwV2) {
+    if (cwV2 || cwV3) {
       const restoreY = cwModeScroll[mode] || 0;
       requestAnimationFrame(() => {
         const el = document.documentElement;

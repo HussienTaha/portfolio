@@ -2074,3 +2074,403 @@ kbd {
 }
 #site-root.cw-v2 .cw-hero-title em { color: var(--cw-accent); }
 #site-root.cw-v2.cw-night .cw-hero-title { text-shadow: 0 4px 34px rgba(0,0,0,.55); }
+
+/* ============================================================
+   WEBSITE MODE v3 (preview ?v=3) — THE DIGITAL UNIVERSE
+   Midnight / electric blue / violet. Scoped to .du-v3 so v1,
+   v2, IDE and Docs are untouched.
+   ============================================================ */
+#site-root.du-v3 {
+  --du-bg: #030612;
+  --du-ink: #eef2ff;
+  --du-soft: rgba(203, 216, 255, .78);
+  --du-blue: #38bdf8;
+  --du-violet: #8b5cf6;
+  --du-line: rgba(125, 170, 255, .28);
+  background: var(--du-bg);
+  color: var(--du-ink);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+#site-root.du-v3 .du-shell { position: relative; min-height: 100vh; }
+#site-root.du-v3 .du-fallback-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(60rem 34rem at 78% 8%, rgba(56, 130, 246, .28), transparent 60%),
+    radial-gradient(52rem 30rem at 8% 30%, rgba(124, 58, 237, .26), transparent 62%),
+    radial-gradient(70rem 40rem at 50% 92%, rgba(14, 116, 233, .2), transparent 65%),
+    linear-gradient(180deg, #02040f 0%, #05081f 46%, #030612 100%);
+}
+#du-stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+#site-root.du-v3 .du-main { position: relative; z-index: 2; pointer-events: none; }
+#site-root.du-v3 .du-main a,
+#site-root.du-v3 .du-main button,
+#site-root.du-v3 .du-panel { pointer-events: auto; }
+
+/* intro veil */
+#site-root.du-v3 .du-intro {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1rem; text-align: center;
+  background: radial-gradient(50rem 30rem at 50% 42%, rgba(37, 99, 235, .24), transparent 65%), rgba(2, 4, 15, .88);
+  backdrop-filter: blur(6px); transition: opacity .8s ease, visibility .8s;
+  padding: 1.5rem;
+}
+#site-root.du-v3 .du-intro.done { opacity: 0; visibility: hidden; pointer-events: none; }
+#site-root.du-v3 .du-intro-eyebrow {
+  letter-spacing: .42em; text-transform: uppercase; font-size: .72rem; color: var(--du-blue); margin: 0;
+}
+#site-root.du-v3 .du-intro-name {
+  font-size: clamp(2.4rem, 8vw, 5.4rem); font-weight: 800; letter-spacing: .06em; line-height: 1.02;
+}
+#site-root.du-v3 .du-intro-name em {
+  font-style: normal;
+  background: linear-gradient(92deg, var(--du-blue), var(--du-violet));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#site-root.du-v3 .du-intro-line {
+  width: min(340px, 72vw); height: 3px; border-radius: 99px;
+  background: rgba(125, 170, 255, .2); overflow: hidden;
+}
+#site-root.du-v3 .du-intro-line span {
+  display: block; height: 100%; width: 8%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--du-blue), var(--du-violet));
+  transition: width .35s ease;
+}
+#site-root.du-v3 .du-intro-status { color: var(--du-soft); font-size: .9rem; margin: 0; }
+
+/* chrome */
+#site-root.du-v3 .du-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 55;
+  background: rgba(125, 170, 255, .14);
+}
+#site-root.du-v3 .du-progress span {
+  display: block; height: 100%; transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(90deg, var(--du-blue), var(--du-violet));
+}
+#site-root.du-v3 .du-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem clamp(1.1rem, 4vw, 3rem);
+  background: linear-gradient(180deg, rgba(3, 6, 18, .82), rgba(3, 6, 18, 0));
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+#site-root.du-v3 .du-brand {
+  color: var(--du-ink); text-decoration: none; font-weight: 500; letter-spacing: .02em;
+  display: inline-flex; align-items: center; gap: .55rem;
+}
+#site-root.du-v3 .du-brand b { font-weight: 800; }
+#site-root.du-v3 .du-brand-mark {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem;
+  font-size: .78rem; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: 0 0 18px rgba(56, 189, 248, .55);
+}
+#site-root.du-v3 .du-badge {
+  font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--du-blue);
+  border: 1px solid var(--du-line); border-radius: 99px; padding: .18rem .55rem;
+}
+#site-root.du-v3 .du-links { display: flex; gap: clamp(.9rem, 3vw, 2.2rem); flex-wrap: wrap; justify-content: flex-end; }
+#site-root.du-v3 .du-links a {
+  color: var(--du-soft); text-decoration: none; font-size: .92rem; font-weight: 500;
+  letter-spacing: .04em; transition: color .25s;
+}
+#site-root.du-v3 .du-links a:hover, #site-root.du-v3 .du-links a.active { color: #fff; text-shadow: 0 0 14px rgba(56, 189, 248, .8); }
+#site-root.du-v3 .du-dots {
+  position: fixed; right: clamp(.7rem, 2vw, 1.6rem); top: 50%; transform: translateY(-50%);
+  z-index: 50; display: flex; flex-direction: column; gap: .85rem; pointer-events: auto;
+}
+#site-root.du-v3 .du-dots button {
+  display: flex; align-items: center; gap: .5rem; background: none; border: 0; cursor: pointer;
+  color: rgba(203, 216, 255, .55); font: 600 .68rem Inter, sans-serif; letter-spacing: .12em;
+  flex-direction: row-reverse; padding: .1rem;
+}
+#site-root.du-v3 .du-dots i {
+  width: .55rem; height: .55rem; border-radius: 50%; display: block;
+  border: 1px solid rgba(147, 197, 253, .7); transition: all .3s;
+}
+#site-root.du-v3 .du-dots button.active { color: #fff; }
+#site-root.du-v3 .du-dots button.active i {
+  background: var(--du-blue); box-shadow: 0 0 14px rgba(56, 189, 248, .95); transform: scale(1.25);
+}
+#site-root.du-v3 .du-toast {
+  position: fixed; left: 50%; bottom: 2rem; transform: translate(-50%, 1rem); z-index: 58;
+  background: rgba(10, 16, 44, .92); color: #fff; border: 1px solid var(--du-line);
+  border-radius: 99px; padding: .7rem 1.3rem; font-size: .9rem; opacity: 0; pointer-events: none;
+  transition: all .35s ease; box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+}
+#site-root.du-v3 .du-toast.show { opacity: 1; transform: translate(-50%, 0); }
+#site-root.du-v3 .du-tip {
+  position: fixed; z-index: 57; pointer-events: none; opacity: 0; transition: opacity .18s;
+  background: rgba(8, 13, 38, .94); border: 1px solid var(--du-line); color: #fff;
+  font-size: .78rem; font-weight: 600; border-radius: .6rem; padding: .4rem .7rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .5); max-width: 240px;
+}
+#du-hint {
+  position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 49;
+  color: var(--du-soft); font-size: .82rem; letter-spacing: .03em; text-align: center;
+  background: rgba(5, 9, 30, .55); border: 1px solid rgba(125, 170, 255, .18);
+  padding: .5rem 1.1rem; border-radius: 99px; backdrop-filter: blur(8px);
+  transition: opacity .5s; pointer-events: none; max-width: min(92vw, 620px);
+}
+
+/* sections + panels */
+#site-root.du-v3 .du-section {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 7.5rem clamp(1.2rem, 6vw, 6rem);
+  position: relative;
+}
+#site-root.du-v3 .du-col { max-width: 560px; width: 100%; }
+#site-root.du-v3 .du-col--right { margin-left: auto; }
+#site-root.du-v3 .du-col--wide { max-width: 680px; }
+#site-root.du-v3 .du-panel {
+  background: linear-gradient(160deg, rgba(13, 20, 54, .72), rgba(6, 10, 32, .62));
+  border: 1px solid var(--du-line); border-radius: 1.4rem;
+  padding: clamp(1.6rem, 4vw, 2.6rem);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(191, 219, 254, .16);
+  transition: transform .45s ease, border-color .45s ease, box-shadow .45s ease;
+}
+#site-root.du-v3 .du-panel:hover {
+  transform: translateY(-4px); border-color: rgba(125, 211, 252, .55);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, .55), 0 0 44px rgba(56, 130, 246, .22);
+}
+#site-root.du-v3 .du-eyebrow {
+  letter-spacing: .34em; text-transform: uppercase; font-size: .7rem; font-weight: 700;
+  color: var(--du-blue); margin: 0 0 1.1rem;
+}
+#site-root.du-v3 h2, #site-root.du-v3 h3 { color: #fff; line-height: 1.06; margin: 0 0 1.2rem; font-weight: 800; }
+#site-root.du-v3 h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+#site-root.du-v3 h3 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); word-break: break-word; }
+#site-root.du-v3 h2 em, #site-root.du-v3 h3 em {
+  font-style: normal;
+  background: linear-gradient(92deg, var(--du-blue), var(--du-violet));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#site-root.du-v3 .du-panel p { color: var(--du-soft); line-height: 1.75; margin: 0 0 1.1rem; font-size: 1rem; }
+#site-root.du-v3 .du-num {
+  letter-spacing: .26em; text-transform: uppercase; font-size: .72rem; font-weight: 700;
+  color: var(--du-blue) !important; display: flex; align-items: center; gap: .6rem;
+}
+#site-root.du-v3 .du-planet-dot {
+  width: .8rem; height: .8rem; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 32% 30%, #fff, var(--planet) 55%, rgba(0,0,0,.35));
+  box-shadow: 0 0 16px var(--planet);
+}
+#site-root.du-v3 .du-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 1.5rem; }
+#site-root.du-v3 .du-tags span {
+  font-size: .78rem; font-weight: 600; color: #dbeafe;
+  border: 1px solid var(--du-line); border-radius: 99px; padding: .32rem .8rem;
+  background: rgba(37, 99, 235, .14);
+}
+#site-root.du-v3 .du-visit { color: var(--du-blue); font-weight: 700; text-decoration: none; }
+#site-root.du-v3 .du-visit:hover { color: #fff; text-shadow: 0 0 16px rgba(56, 189, 248, .9); }
+#site-root.du-v3 .du-archive { display: flex; flex-wrap: wrap; gap: .55rem; }
+#site-root.du-v3 .du-archive a {
+  color: #dbeafe; text-decoration: none; font-size: .85rem; font-weight: 600;
+  border: 1px solid var(--du-line); border-radius: .7rem; padding: .5rem .85rem;
+  background: rgba(30, 41, 96, .4); transition: all .25s;
+}
+#site-root.du-v3 .du-archive a:hover { border-color: var(--du-blue); box-shadow: 0 0 18px rgba(56, 189, 248, .35); color: #fff; }
+
+/* arrival hero */
+#site-root.du-v3 .du-arrival { justify-content: center; text-align: center; }
+#site-root.du-v3 .du-hero { max-width: 880px; pointer-events: none; }
+#site-root.du-v3 .du-hero a, #site-root.du-v3 .du-hero button { pointer-events: auto; }
+#site-root.du-v3 .du-hero-title {
+  font-size: clamp(3.4rem, 11vw, 8.6rem); font-weight: 800; letter-spacing: .04em;
+  line-height: .98; margin: 0 0 1.4rem; color: #fff;
+  text-shadow: 0 6px 60px rgba(37, 99, 235, .45);
+}
+#site-root.du-v3 .du-hero-title em {
+  font-style: normal;
+  background: linear-gradient(92deg, #7dd3fc, #38bdf8 35%, #a78bfa 75%, #e879f9);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 26px rgba(99, 102, 241, .45));
+}
+#site-root.du-v3 .du-letter { display: inline-block; }
+#site-root.du-v3 .du-role {
+  font-size: clamp(1rem, 2.4vw, 1.3rem); font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: #bfdbfe; margin: 0 0 1.1rem;
+}
+#site-root.du-v3 .du-lede { color: var(--du-soft); font-size: clamp(1rem, 2vw, 1.16rem); line-height: 1.8; max-width: 640px; margin: 0 auto 2rem; }
+#site-root.du-v3 .du-btn-row { display: flex; gap: .9rem; flex-wrap: wrap; }
+#site-root.du-v3 .du-arrival .du-btn-row { justify-content: center; }
+#site-root.du-v3 .du-btn {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  color: #e0f2fe; text-decoration: none; font: 700 .95rem Inter, sans-serif;
+  border: 1px solid rgba(125, 211, 252, .5); border-radius: 99px; padding: .85rem 1.7rem;
+  background: rgba(10, 18, 52, .55); backdrop-filter: blur(10px);
+  transition: all .3s ease; position: relative; overflow: hidden;
+}
+#site-root.du-v3 .du-btn:hover {
+  color: #fff; border-color: #7dd3fc; transform: translateY(-2px);
+  box-shadow: 0 14px 38px rgba(37, 99, 235, .45), 0 0 26px rgba(56, 189, 248, .4);
+}
+#site-root.du-v3 .du-btn--solid {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(92deg, #0284c7, #2563eb 45%, #7c3aed);
+  box-shadow: 0 16px 44px rgba(37, 99, 235, .5);
+}
+#site-root.du-v3 .du-availability {
+  margin-top: 1.8rem; color: var(--du-soft); font-size: .9rem; letter-spacing: .05em;
+  display: flex; align-items: center; gap: .55rem; justify-content: center;
+}
+#site-root.du-v3 .du-pulse-dot {
+  width: .6rem; height: .6rem; border-radius: 50%; background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); animation: duPulse 2s infinite;
+}
+@keyframes duPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .55); }
+  70% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+#site-root.du-v3 .du-scroll-cue {
+  position: absolute; left: 50%; bottom: 4.6rem; transform: translateX(-50%);
+  background: none; border: 0; cursor: pointer; color: var(--du-soft);
+  font: 600 .72rem Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; gap: .6rem; pointer-events: auto;
+}
+#site-root.du-v3 .du-scroll-cue span {
+  width: 1px; height: 44px; display: block;
+  background: linear-gradient(180deg, transparent, var(--du-blue));
+  animation: duCue 2.1s ease-in-out infinite; transform-origin: top;
+}
+@keyframes duCue { 0%, 100% { transform: scaleY(.45); opacity: .5; } 50% { transform: scaleY(1); opacity: 1; } }
+
+/* stats + hologram photos */
+#site-root.du-v3 .du-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.6rem 0;
+}
+#site-root.du-v3 .du-stats div {
+  border: 1px solid var(--du-line); border-radius: 1rem; padding: 1rem .6rem; text-align: center;
+  background: rgba(30, 41, 96, .35);
+}
+#site-root.du-v3 .du-stats b {
+  display: block; font-size: 1.7rem; font-weight: 800; color: #fff;
+  text-shadow: 0 0 20px rgba(56, 189, 248, .65);
+}
+#site-root.du-v3 .du-stats span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--du-soft); }
+#site-root.du-v3 .du-holo-label {
+  letter-spacing: .24em; text-transform: uppercase; font-size: .68rem; font-weight: 700;
+  color: var(--du-blue) !important; margin: 1.4rem 0 .8rem !important;
+}
+#site-root.du-v3 .du-holo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .65rem; }
+#site-root.du-v3 .du-holo {
+  position: relative; border: 1px solid var(--du-line); border-radius: .85rem; overflow: hidden;
+  padding: 0; cursor: pointer; background: #0a1030; aspect-ratio: 4 / 5;
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+#site-root.du-v3 .du-holo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.05); }
+#site-root.du-v3 .du-holo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(56, 189, 248, .14), transparent 40%, rgba(76, 29, 149, .34));
+  mix-blend-mode: screen; pointer-events: none;
+}
+#site-root.du-v3 .du-holo span {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: .45rem .3rem;
+  font-size: .62rem; font-weight: 700; letter-spacing: .06em; color: #fff; text-align: center;
+  background: linear-gradient(0deg, rgba(2, 6, 23, .88), transparent);
+}
+#site-root.du-v3 .du-holo:hover, #site-root.du-v3 .du-holo:focus-visible {
+  transform: translateY(-5px) scale(1.04); border-color: #7dd3fc;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 26px rgba(56, 189, 248, .55);
+}
+
+/* skills */
+#site-root.du-v3 .du-constellation-readout {
+  color: #bae6fd !important; font-weight: 600; min-height: 1.6em;
+}
+#site-root.du-v3 .du-skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; }
+#site-root.du-v3 .du-skills-grid h4 {
+  margin: 0 0 .7rem; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: #a5b4fc;
+}
+#site-root.du-v3 .du-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+#site-root.du-v3 .du-chip {
+  cursor: pointer; color: #dbeafe; font: 600 .82rem Inter, sans-serif;
+  border: 1px solid var(--du-line); border-radius: 99px; padding: .42rem .85rem;
+  background: rgba(30, 41, 96, .42); transition: all .25s;
+}
+#site-root.du-v3 .du-chip:hover, #site-root.du-v3 .du-chip:focus-visible {
+  color: #fff; border-color: #7dd3fc; transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(56, 189, 248, .5);
+}
+
+/* timeline + portal + footer */
+#site-root.du-v3 .du-timeline { position: relative; margin-top: .5rem; padding-left: 1.6rem; }
+#site-root.du-v3 .du-timeline::before {
+  content: ""; position: absolute; left: .34rem; top: .4rem; bottom: .4rem; width: 2px;
+  background: linear-gradient(180deg, var(--du-blue), var(--du-violet));
+  box-shadow: 0 0 16px rgba(99, 102, 241, .8); border-radius: 99px;
+}
+#site-root.du-v3 .du-timeline article { position: relative; margin-bottom: 2rem; }
+#site-root.du-v3 .du-timeline article::before {
+  content: ""; position: absolute; left: -1.6rem; top: .35rem; width: .72rem; height: .72rem;
+  border-radius: 50%; background: var(--du-blue);
+  box-shadow: 0 0 18px rgba(56, 189, 248, .95); border: 2px solid #dbeafe;
+}
+#site-root.du-v3 .du-when {
+  letter-spacing: .24em; text-transform: uppercase; font-size: .72rem; font-weight: 700;
+  color: var(--du-blue) !important; margin-bottom: .4rem !important;
+}
+#site-root.du-v3 .du-timeline h4, #site-root.du-v3 .du-education h4 {
+  margin: 0 0 .3rem; font-size: 1.22rem; color: #fff;
+}
+#site-root.du-v3 .du-org { color: #a5b4fc !important; font-weight: 600; }
+#site-root.du-v3 .du-timeline ul { margin: .6rem 0 0; padding-left: 1.15rem; color: var(--du-soft); line-height: 1.7; }
+#site-root.du-v3 .du-education { border-top: 1px solid var(--du-line); padding-top: 1.5rem; margin-top: .5rem; }
+#site-root.du-v3 .du-contact { justify-content: center; text-align: center; }
+#site-root.du-v3 .du-portal-panel { max-width: 720px; }
+#site-root.du-v3 .du-portal-panel .du-btn-row { justify-content: center; margin-top: 1.6rem; }
+#site-root.du-v3 .du-footer {
+  position: relative; z-index: 2; text-align: center; padding: 2.4rem 1.5rem 3.4rem;
+  color: rgba(203, 216, 255, .6); font-size: .85rem; letter-spacing: .04em;
+}
+
+/* lightbox */
+#site-root.du-v3 .du-lightbox {
+  position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.2rem; padding: 1.5rem;
+  background: rgba(2, 4, 15, .9); backdrop-filter: blur(12px);
+  opacity: 0; transition: opacity .35s ease;
+}
+#site-root.du-v3 .du-lightbox[hidden] { display: none; }
+#site-root.du-v3 .du-lightbox.open { opacity: 1; }
+#site-root.du-v3 .du-lightbox figure { margin: 0; text-align: center; }
+#site-root.du-v3 .du-lightbox img {
+  max-width: min(88vw, 480px); max-height: 66vh; border-radius: 1.2rem; display: block; margin: 0 auto;
+  border: 1px solid rgba(125, 211, 252, .6);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .7), 0 0 60px rgba(56, 130, 246, .45);
+}
+#site-root.du-v3 .du-lightbox figcaption { margin-top: 1rem; color: var(--du-soft); display: flex; flex-direction: column; gap: .2rem; }
+#site-root.du-v3 .du-lightbox figcaption b { color: #fff; font-size: 1.15rem; }
+#site-root.du-v3 .du-lightbox-btns { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; }
+#site-root.du-v3 .du-lightbox-btns button {
+  cursor: pointer; color: #e0f2fe; font: 700 .88rem Inter, sans-serif;
+  border: 1px solid var(--du-line); border-radius: 99px; padding: .65rem 1.3rem;
+  background: rgba(10, 18, 52, .7); transition: all .25s;
+}
+#site-root.du-v3 .du-lightbox-btns button:hover { color: #fff; border-color: #7dd3fc; box-shadow: 0 0 22px rgba(56, 189, 248, .5); }
+
+/* reveals fallback */
+#site-root.du-v3 .reveal { opacity: 0; transform: translateY(34px); transition: opacity .9s ease, transform .9s ease; }
+#site-root.du-v3 .reveal.in-view { opacity: 1; transform: none; }
+
+@media (max-width: 820px) {
+  #site-root.du-v3 .du-section { padding: 6.5rem 1.1rem 5rem; }
+  #site-root.du-v3 .du-links { display: none; }
+  #site-root.du-v3 .du-dots { right: .45rem; gap: .65rem; }
+  #site-root.du-v3 .du-dots button span { display: none; }
+  #site-root.du-v3 .du-stats { grid-template-columns: repeat(2, 1fr); }
+  #site-root.du-v3 .du-holo-grid { grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+  #site-root.du-v3 .du-holo span { display: none; }
+  #site-root.du-v3 .du-skills-grid { grid-template-columns: 1fr; }
+  #site-root.du-v3 .du-col--right { margin-left: 0; }
+  #du-hint { display: none; }
+  #site-root.du-v3 .du-scroll-cue { bottom: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #site-root.du-v3 .reveal { opacity: 1; transform: none; transition: none; }
+  #site-root.du-v3 .du-pulse-dot, #site-root.du-v3 .du-scroll-cue span { animation: none; }
+  #site-root.du-v3 .du-panel, #site-root.du-v3 .du-btn, #site-root.du-v3 .du-holo { transition: none; }
+}
