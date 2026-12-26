@@ -1439,325 +1439,213 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   }
 
   /* ============================================================
-     WEBSITE MODE (normal portfolio)
-     Layout follows the reference portfolio Hussien supplied,
-     rendered entirely from his own data.js. IDE and Docs modes
-     above are intentionally untouched.
+     WEBSITE MODE — THE CREATIVE WORKSPACE
+     Three.js desk scene + editorial HTML, following the v12
+     reference Hussien supplied, rendered only from his own
+     data.js. IDE and Docs modes above are untouched; the 3D
+     scene starts lazily the first time Website mode is shown
+     and pauses while another mode is active.
      ============================================================ */
-  let siteShowAllProjects = false;
-
-  function nmSubtitle(text) {
-    return `<p class="nm-subtitle">${escapeHtml(text)}</p>`;
-  }
-
-  function nmProjectTech(repo) {
-    const featured = PROJECTS.find((p) => p.name === repo.name);
-    if (featured) return featured.tech;
-    return [repo.language, repo.updated].filter(Boolean);
-  }
-
-  function nmProjectInitials(name) {
-    const parts = String(name).split(/[^A-Za-z0-9]+/).filter(Boolean);
-    if (!parts.length) return "HT";
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-
-  function nmProjectCards(showAll) {
-    const list = showAll ? REPOS : REPOS.slice(0, 6);
-    return list
-      .map((repo, i) => {
-        const tech = nmProjectTech(repo);
-        return `
-        <article class="nm-project-card reveal">
-          <div class="nm-project-visual nm-project-visual--${i % 5}" aria-hidden="true">
-            <span class="nm-project-code">&lt;/&gt;</span>
-            <span class="nm-project-initials">${nmProjectInitials(repo.name)}</span>
-            <span class="nm-project-lang">${escapeHtml(repo.language)}</span>
-            <a class="nm-project-overlay" href="${gh(repo.name)}" target="_blank" rel="noreferrer" aria-label="View ${escapeHtml(repo.name)} on GitHub">
-              <span class="nm-project-action">↗</span>
-            </a>
-          </div>
-          <div class="nm-project-body">
-            <h3>${escapeHtml(repo.name)}</h3>
-            <p>${escapeHtml(repo.description || "")}</p>
-            <div class="nm-keywords">
-              ${tech.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}
-            </div>
-            <div class="nm-project-foot">
-              <a class="nm-btn nm-btn--small" href="${gh(repo.name)}" target="_blank" rel="noreferrer">Code <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </article>`;
-      })
-      .join("");
-  }
+  const cwState = {
+    progress: 0,
+    projectFloat: -1,
+    activeProjects: new Set(),
+    night: true,
+    sceneStarted: false,
+    sceneFailed: false,
+  };
+  const cwProjects = PROJECTS.map((p) => ({
+    name: p.name,
+    repo: p.repo,
+    desc: p.description,
+    tech: p.tech,
+    language: p.language,
+  }));
 
   function renderSite() {
     const phoneHref = PROFILE.phone.replace(/\s/g, "");
     const whatsappHref = "https://wa.me/" + PROFILE.phone.replace(/[^0-9]/g, "");
-    const serviceCards = [
-      ["◧", "Frontend Development"],
-      ["&lt;/&gt;", "Backend Development"],
-      ["⛁", "APIs & Databases"],
-      ["✦", "AI-Assisted Development"],
-    ];
-    const aboutTiles = [
-      ["⚛", "React"],
-      ["N", "Next.js"],
-      ["⬢", "NestJS"],
-      ["TS", "TypeScript"],
-    ];
+    const archiveRepos = REPOS.filter((r) => !PROJECTS.some((p) => p.name === r.name));
 
+    byId("site-root").classList.toggle("cw-night", cwState.night);
     byId("site-root").innerHTML = `
-    <div class="nm-shell">
-      <header class="nm-header" id="site-nav">
-        <div class="nm-container nm-nav">
-          <a class="nm-logo" data-scroll="home" href="#" aria-label="${escapeHtml(PROFILE.name)} — home">
-            <span>H</span>ussein
-          </a>
-          <nav class="nm-links" aria-label="Main navigation">
-            <a data-scroll="home" href="#">Home</a>
-            <a data-scroll="about" href="#">About</a>
-            <a data-scroll="services" href="#">Services</a>
-            <a data-scroll="experience" href="#">Experience</a>
-            <a data-scroll="portfolio" href="#">Portfolio</a>
-            <a data-scroll="contact" href="#">Contact</a>
-            <span class="nm-nav-phone"><span aria-hidden="true">|</span> ☎ <a href="tel:${phoneHref}">${escapeHtml(PROFILE.phone)}</a></span>
-          </nav>
-          <button class="nm-burger" id="site-burger" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    <div class="cw-shell">
+      <div class="cw-fallback-bg" aria-hidden="true"></div>
+      <canvas id="cw-stage" aria-hidden="true"></canvas>
+
+      <nav class="cw-nav" aria-label="Main navigation">
+        <a class="cw-brand" data-scroll="home" href="#">Hussein <b>Taha</b></a>
+        <div class="cw-links">
+          <a data-scroll="about" href="#">About</a>
+          <a data-scroll="projects" href="#">Projects</a>
+          <a data-scroll="skills" href="#">Skills</a>
+          <a data-scroll="experience" href="#">Experience</a>
+          <a data-scroll="contact" href="#">Contact</a>
+          <button id="cw-theme-toggle" type="button" aria-label="Toggle day and night">${cwState.night ? "☀ Day" : "☾ Night"}</button>
         </div>
-      </header>
+      </nav>
 
-      <main class="nm-main">
-        <section class="nm-hero" id="home">
-          <div class="nm-container nm-hero-grid">
-            <div class="nm-hero-copy reveal">
-              ${nmSubtitle("Hello")}
-              <h1 class="nm-typing">I am ${escapeHtml(PROFILE.name)}</h1>
-              <h2>${escapeHtml(PROFILE.title)}</h2>
-              <p>
-                Full Stack Developer building scalable web applications, robust APIs and
-                responsive interfaces with React, Next.js, NestJS and TypeScript — with
-                relational and non-relational databases, real-time features and
-                AI-assisted development.
-              </p>
-              <p class="nm-availability"><span aria-hidden="true"></span>${escapeHtml(PROFILE.availability)} · ${escapeHtml(PROFILE.location)}</p>
-              <div class="nm-actions">
-                <a class="nm-btn" data-scroll="contact" href="#">Hire me</a>
-                <a class="nm-btn nm-btn--ghost" href="${RESUME_URL}" download>View CV</a>
-              </div>
-            </div>
-
-            <div class="nm-hero-photo reveal">
-              <img src="${encodeURI(PROFILE.logo)}" alt="${escapeHtml(PROFILE.name)} — ${escapeHtml(PROFILE.title)}" />
-              <div class="nm-hero-skills" aria-label="Core skills">
-                <h3>Skills :</h3>
-                <div>
-                  <span title="TypeScript">TS</span>
-                  <span title="React">⚛</span>
-                  <span title="Next.js">N</span>
-                  <span title="NestJS">⬢</span>
-                  <span title="Node.js">⬡</span>
-                </div>
-              </div>
+      <main class="cw-main">
+        <section class="cw-section" id="cw-home">
+          <div class="cw-col">
+            <p class="cw-eyebrow reveal">The Creative Workspace</p>
+            <h1 class="reveal">Hussein<br /><em>Taha</em></h1>
+            <p class="cw-role reveal">${escapeHtml(PROFILE.title)} — React · Next.js · NestJS</p>
+            <p class="cw-lede reveal">
+              I build scalable web platforms and APIs from a quiet desk in
+              ${escapeHtml(PROFILE.location)}. Scroll slowly — the workspace will show you the work.
+            </p>
+            <div class="cw-btn-row reveal">
+              <a class="cw-btn cw-btn--solid" data-scroll="projects" href="#">See the projects</a>
+              <a class="cw-btn" href="${RESUME_URL}" download>Download CV</a>
             </div>
           </div>
         </section>
 
-        <section class="nm-section" id="about">
-          <div class="nm-container nm-about-grid">
-            <div class="reveal">
-              ${nmSubtitle("About me")}
-              <h2 class="nm-heading">Building products</h2>
-              <h2 class="nm-heading">from idea to launch</h2>
-              <p class="nm-copy">${escapeHtml(PROFILE.summary)}</p>
-              <div class="nm-checks">
-                <div>
-                  <p><span aria-hidden="true">✓</span> Problem Solving</p>
-                  <p><span aria-hidden="true">✓</span> Clean Architecture</p>
-                </div>
-                <div>
-                  <p><span aria-hidden="true">✓</span> Creative Ideas</p>
-                  <p><span aria-hidden="true">✓</span> High Quality</p>
-                </div>
-              </div>
-              <div class="nm-actions">
-                <a class="nm-btn" href="${PROFILE.github}" target="_blank" rel="noreferrer">My Github</a>
-                <a class="nm-btn nm-btn--ghost" href="${RESUME_URL}" download>View CV</a>
-              </div>
-            </div>
-
-            <div class="nm-about-gallery reveal" aria-label="Core technologies">
-              ${aboutTiles
-                .map(
-                  (tile) => `
-                <div class="nm-about-tile">
-                  <div class="nm-about-tile-inner">
-                    <span aria-hidden="true">${tile[0]}</span>
-                    <strong>${tile[1]}</strong>
-                  </div>
-                </div>`
-                )
-                .join("")}
+        <section class="cw-section" id="cw-about">
+          <div class="cw-col cw-col--right cw-panel reveal">
+            <p class="cw-eyebrow">About</p>
+            <h2>Software, built<br /><em>with care.</em></h2>
+            <p>${escapeHtml(PROFILE.summary)}</p>
+            <p>
+              B.Sc. in Software Engineering from Assiut University (2025, Very Good),
+              working across the full stack — TypeScript, React and Next.js on the
+              front end, NestJS and Node.js behind them, with relational and
+              non-relational databases and AI-assisted development.
+            </p>
+            <div class="cw-stats">
+              <div><b>${REPOS.length}+</b><span>Projects</span></div>
+              <div><b>3+</b><span>Years in tech</span></div>
+              <div><b>1+</b><span>Year professional</span></div>
+              <div><b>5</b><span>Languages</span></div>
             </div>
           </div>
         </section>
 
-        <section class="nm-section" id="services">
-          <div class="nm-container">
-            <div class="nm-services-grid">
-              <div class="nm-service-cards reveal">
-                ${serviceCards
+        <div id="cw-projects">
+          ${cwProjects
+            .map(
+              (p, i) => `
+          <section class="cw-section cw-project" data-cw-project="${i}">
+            <div class="cw-col ${i % 2 ? "cw-col--right" : ""} cw-panel reveal">
+              <p class="cw-num">Project ${String(i + 1).padStart(2, "0")} / ${String(cwProjects.length).padStart(2, "0")}</p>
+              <h3>${escapeHtml(p.name)}</h3>
+              <p class="cw-context">${escapeHtml(p.language)} · GitHub</p>
+              <p>${escapeHtml(p.desc)}</p>
+              <div class="cw-tags">${p.tech.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>
+              <a class="cw-visit" href="${gh(p.repo)}" target="_blank" rel="noreferrer">View the code on GitHub →</a>
+            </div>
+          </section>`
+            )
+            .join("")}
+
+          <section class="cw-section cw-project">
+            <div class="cw-col cw-panel reveal">
+              <p class="cw-num">The archive</p>
+              <h3>More from the desk</h3>
+              <p>Smaller builds, experiments and practice projects — every public repository, one click away.</p>
+              <div class="cw-archive">
+                ${archiveRepos
                   .map(
-                    (card) => `
-                  <article class="nm-service-card">
-                    <span aria-hidden="true">${card[0]}</span>
-                    <h3>${card[1]}</h3>
-                  </article>`
+                    (r) =>
+                      `<a href="${gh(r.name)}" target="_blank" rel="noreferrer" title="${escapeHtml(r.description || r.name)}">${escapeHtml(r.name)}</a>`
                   )
                   .join("")}
               </div>
-
-              <div class="reveal">
-                ${nmSubtitle("What I do")}
-                <h2 class="nm-heading nm-services-heading">Clean Code,</h2>
-                <h2 class="nm-heading nm-services-heading nm-accent">Better Experience</h2>
-                <p class="nm-copy">
-                  I design and build complete web products — responsive front ends,
-                  modular back ends, secure authentication, payments, real-time features
-                  and well-modelled databases. I care about maintainable architecture,
-                  performance and the small details that make an interface feel right.
-                </p>
-              </div>
-            </div>
-
-            <div class="nm-skills reveal">
-              ${nmSubtitle("Technical Skills")}
-              <div class="nm-skills-grid">
-                ${SKILLS.map(
-                  (group) => `
-                  <article class="nm-skill-card">
-                    <h3>${escapeHtml(group.group)}</h3>
-                    <div class="nm-skill-tags">
-                      ${group.items.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}
-                    </div>
-                  </article>`
-                ).join("")}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="nm-section" id="experience">
-          <div class="nm-container">
-            ${nmSubtitle("Experience")}
-            <div class="nm-timeline">
-              ${EXPERIENCE.map(
-                (role) => `
-                <article class="nm-timeline-item reveal">
-                  <span class="nm-timeline-dot" aria-hidden="true"></span>
-                  <h3>${escapeHtml(role.title)} — ${escapeHtml(role.location)}</h3>
-                  <p class="nm-meta">${escapeHtml(role.period)}</p>
-                  <ul>
-                    ${role.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}
-                  </ul>
-                </article>`
-              ).join("")}
-            </div>
-          </div>
-        </section>
-
-        <section class="nm-section nm-section--compact" id="education">
-          <div class="nm-container">
-            ${nmSubtitle("Education")}
-            <div class="nm-education-list">
-              ${EDUCATION.map(
-                (item) => `
-                <article class="nm-education-item reveal">
-                  <h3>${escapeHtml(item.degree)}</h3>
-                  <p class="nm-education-org">${escapeHtml(item.org)}</p>
-                  <p class="nm-meta">${escapeHtml(item.period)}${item.grade ? " &nbsp;|&nbsp; " + escapeHtml(item.grade) : ""}</p>
-                </article>`
-              ).join("")}
-            </div>
-            <div class="nm-languages reveal">
-              <h3>Languages</h3>
-              <p>${LANGUAGES.map((lang) => `<strong>${escapeHtml(lang.name)}</strong> <span>— ${escapeHtml(lang.level)}</span>`).join(" &nbsp;·&nbsp; ")}</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="nm-section" id="portfolio">
-          <div class="nm-container">
-            ${nmSubtitle("My portfolio")}
-            <div class="nm-project-grid" id="nm-project-grid">
-              ${nmProjectCards(siteShowAllProjects)}
-            </div>
-            <div class="nm-show-more-wrap">
-              <button class="nm-show-more" id="nm-show-more" type="button" aria-expanded="${siteShowAllProjects}">
-                ${siteShowAllProjects ? "Show Less" : "Show More"}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section class="nm-section" id="contact">
-          <div class="nm-container nm-contact-grid">
-            <div class="reveal">
-              ${nmSubtitle("Contact me")}
-              <h2 class="nm-heading nm-contact-heading">Contact with me</h2>
-              <p class="nm-copy">
-                I will be very happy to hear from you. I am always ready to answer
-                messages about projects, roles and collaboration.
+              <p style="margin-top:1.4rem">
+                <a class="cw-visit" href="${PROFILE.github}?tab=repositories" target="_blank" rel="noreferrer">All repositories on GitHub →</a>
               </p>
-              <ul class="nm-contact-list">
-                <li><span aria-hidden="true">⌖</span><p>${escapeHtml(PROFILE.location)}</p></li>
-                <li><span aria-hidden="true">✉</span><a href="mailto:${PROFILE.email}">${escapeHtml(PROFILE.email)}</a></li>
-                <li><span aria-hidden="true">☎</span><a href="tel:${phoneHref}">${escapeHtml(PROFILE.phone)}</a></li>
-              </ul>
-              <div class="nm-socials">
-                <a href="${PROFILE.github}" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">GH</a>
-                <a href="${PROFILE.linkedin}" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">in</a>
-                <a href="${whatsappHref}" target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp">WA</a>
-              </div>
             </div>
+          </section>
+        </div>
 
-            <div class="reveal">
-              <h2 class="nm-form-title">Contact Form</h2>
-              <form class="nm-form" id="nm-contact-form">
-                <label class="nm-sr-only" for="nm-subject">Subject</label>
-                <input id="nm-subject" name="subject" type="text" placeholder="Subject" required />
-                <label class="nm-sr-only" for="nm-name">Your Name</label>
-                <input id="nm-name" name="name" type="text" placeholder="Enter Your Name" autocomplete="name" required />
-                <label class="nm-sr-only" for="nm-email">Your Email</label>
-                <input id="nm-email" name="email" type="email" placeholder="Enter Your Email" autocomplete="email" required />
-                <label class="nm-sr-only" for="nm-message">Your Message</label>
-                <textarea id="nm-message" name="message" rows="5" placeholder="Write Your Message" required></textarea>
-                <button class="nm-btn" type="submit">Send</button>
-                <p class="nm-form-note">This opens your email app with the message ready to send.</p>
-              </form>
+        <section class="cw-section" id="cw-skills">
+          <div class="cw-col cw-col--right cw-col--wide cw-panel reveal">
+            <p class="cw-eyebrow">Skills</p>
+            <h2>The tools on<br /><em>the desk.</em></h2>
+            <div class="cw-skills-grid">
+              ${SKILLS.map(
+                (g) => `<div><h4>${escapeHtml(g.group)}</h4><p>${g.items.map(escapeHtml).join(", ")}</p></div>`
+              ).join("")}
+              <div><h4>Spoken</h4><p>${LANGUAGES.map((l) => `${escapeHtml(l.name)} (${escapeHtml(l.level.toLowerCase())})`).join(", ")}</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-section" id="cw-experience">
+          <div class="cw-col cw-col--wide cw-panel reveal">
+            <p class="cw-eyebrow">Experience</p>
+            <h2>The journey<br /><em>so far.</em></h2>
+            <div class="cw-timeline">
+              ${EXPERIENCE.map(
+                (r) => `
+              <article>
+                <p class="cw-when">${escapeHtml(r.period)}</p>
+                <h4>${escapeHtml(r.title)}</h4>
+                <p class="cw-org">${escapeHtml(r.location)}</p>
+                <ul>${r.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
+              </article>`
+              ).join("")}
+            </div>
+            <div class="cw-education">
+              <p class="cw-eyebrow">Education</p>
+              ${EDUCATION.map(
+                (e) => `
+              <h4>${escapeHtml(e.degree)}</h4>
+              <p>${escapeHtml(e.org)} · ${escapeHtml(e.period)}${e.grade ? " · " + escapeHtml(e.grade) : ""}</p>`
+              ).join("")}
+            </div>
+          </div>
+        </section>
+
+        <section class="cw-section" id="cw-contact">
+          <div class="cw-col">
+            <p class="cw-eyebrow reveal">Contact</p>
+            <h2 class="reveal">Let's build<br /><em>something together.</em></h2>
+            <p class="cw-lede reveal">
+              A product, a platform, an API — my inbox is always open.
+              ${escapeHtml(PROFILE.availability)} · ${escapeHtml(PROFILE.location)}.
+            </p>
+            <div class="cw-contact-links reveal">
+              <button class="cw-btn cw-btn--solid" id="cw-copy-email" type="button">Copy my email</button>
+              <a class="cw-btn" href="${PROFILE.github}" target="_blank" rel="noreferrer">GitHub</a>
+              <a class="cw-btn" href="${PROFILE.linkedin}" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a class="cw-btn" href="${whatsappHref}" target="_blank" rel="noreferrer">WhatsApp</a>
+              <a class="cw-btn" href="tel:${phoneHref}">${escapeHtml(PROFILE.phone)}</a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer class="nm-footer">
-        <div class="nm-container">
-          Copyright ©${new Date().getFullYear()} All rights reserved | ${escapeHtml(PROFILE.fullName)}
-        </div>
-      </footer>
+      <div id="cw-art-hint">🖼 Click any framed project on the wall to view it</div>
+      <div id="cw-art-caption" role="dialog" aria-label="Framed project">
+        <div><h4 id="cw-art-title"></h4><p id="cw-art-meta"></p></div>
+        <button id="cw-art-prev" type="button">← Prev</button>
+        <button id="cw-art-next" type="button">Next →</button>
+        <button id="cw-art-close" type="button">✕ Back to desk</button>
+      </div>
 
-      <button class="nm-scroll-top" id="nm-scroll-top" type="button" aria-label="Scroll to top" title="Scroll to top" hidden>⌃</button>
+      <footer class="cw-footer">
+        ${escapeHtml(PROFILE.fullName)} · ${escapeHtml(PROFILE.location)} · Built with Three.js &amp; GSAP
+      </footer>
     </div>`;
   }
 
   function scrollToSection(id) {
-    const aliases = { skills: "services", projects: "portfolio" };
+    const aliases = {
+      home: "cw-home",
+      about: "cw-about",
+      services: "cw-skills",
+      skills: "cw-skills",
+      experience: "cw-experience",
+      projects: "cw-projects",
+      portfolio: "cw-projects",
+      contact: "cw-contact",
+    };
     const target = document.getElementById(aliases[id] || id);
     if (!target) return;
-    const y = target.getBoundingClientRect().top + window.pageYOffset - 72;
-    window.scrollTo({ top: y < 0 ? 0 : y, behavior: "smooth" });
+    const y = target.getBoundingClientRect().top + window.pageYOffset;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
 
   function gotoSite(id) {
@@ -1767,106 +1655,746 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     } else {
       scrollToSection(id);
     }
-    const nav = byId("site-nav");
-    if (nav) nav.classList.remove("open");
-    const burger = byId("site-burger");
-    if (burger) burger.setAttribute("aria-expanded", "false");
   }
 
   function wireSite() {
     const root = byId("site-root");
     if (!root) return;
-
-    root.addEventListener("click", (e) => {
-      const showMore = e.target.closest("#nm-show-more");
-      if (showMore) {
-        siteShowAllProjects = !siteShowAllProjects;
-        const grid = byId("nm-project-grid");
-        if (grid) {
-          grid.innerHTML = nmProjectCards(siteShowAllProjects);
-          grid.querySelectorAll(".reveal").forEach((el) => el.classList.add("in-view"));
+    root.addEventListener("click", async (e) => {
+      const themeBtn = e.target.closest("#cw-theme-toggle");
+      if (themeBtn) {
+        cwState.night = !cwState.night;
+        root.classList.toggle("cw-night", cwState.night);
+        themeBtn.textContent = cwState.night ? "☀ Day" : "☾ Night";
+        return;
+      }
+      const copy = e.target.closest("#cw-copy-email");
+      if (copy) {
+        try {
+          await navigator.clipboard.writeText(PROFILE.email);
+          copy.textContent = "Email copied ✓";
+        } catch (_) {
+          copy.textContent = PROFILE.email;
         }
-        showMore.textContent = siteShowAllProjects ? "Show Less" : "Show More";
-        showMore.setAttribute("aria-expanded", String(siteShowAllProjects));
-        if (!siteShowAllProjects) scrollToSection("portfolio");
-        return;
+        setTimeout(() => (copy.textContent = "Copy my email"), 2600);
       }
-
-      const burger = e.target.closest("#site-burger");
-      if (burger) {
-        const nav = byId("site-nav");
-        const open = nav && nav.classList.toggle("open");
-        burger.setAttribute("aria-expanded", String(!!open));
-        return;
-      }
-
-      const top = e.target.closest("#nm-scroll-top");
-      if (top) window.scrollTo({ top: 0, behavior: "smooth" });
     });
-
-    root.addEventListener("submit", (e) => {
-      const form = e.target.closest("#nm-contact-form");
-      if (!form) return;
-      e.preventDefault();
-      const data = new FormData(form);
-      const subject = String(data.get("subject") || "Portfolio contact");
-      const body = [
-        "Name: " + String(data.get("name") || ""),
-        "Email: " + String(data.get("email") || ""),
-        "",
-        String(data.get("message") || ""),
-      ].join("\n");
-      window.location.href =
-        "mailto:" + PROFILE.email +
-        "?subject=" + encodeURIComponent(subject) +
-        "&body=" + encodeURIComponent(body);
-    });
-
-    const onScroll = () => {
-      const nav = byId("site-nav");
-      if (nav) nav.classList.toggle("nm-header--sticky", window.pageYOffset > 80);
-      const top = byId("nm-scroll-top");
-      if (top) top.hidden = window.pageYOffset <= 300 || currentMode !== "site";
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
   }
 
   function setupSiteObservers() {
     const root = byId("site-root");
     if (!root) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reveals = Array.prototype.slice.call(root.querySelectorAll(".reveal"));
-    if (!("IntersectionObserver" in window)) {
+
+    if (window.gsap && window.ScrollTrigger && !reduced) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      reveals.forEach((el) => {
+        window.gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          duration: 1.1,
+          ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 86%" },
+        });
+      });
+    } else if ("IntersectionObserver" in window && !reduced) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              en.target.classList.add("in-view");
+              io.unobserve(en.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      reveals.forEach((el) => io.observe(el));
+    } else {
       reveals.forEach((el) => el.classList.add("in-view"));
+    }
+
+    if ("IntersectionObserver" in window) {
+      const projectIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            const i = Number(en.target.getAttribute("data-cw-project"));
+            if (en.isIntersecting) {
+              cwState.projectFloat = i;
+              cwState.activeProjects.add(i);
+            } else {
+              cwState.activeProjects.delete(i);
+            }
+          });
+        },
+        { rootMargin: "-30% 0px -30% 0px", threshold: 0 }
+      );
+      root.querySelectorAll("[data-cw-project]").forEach((s) => projectIo.observe(s));
+
+      const spy = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              const key = en.target.id.replace("cw-", "");
+              root
+                .querySelectorAll(".cw-links a[data-scroll]")
+                .forEach((a) => a.classList.toggle("active", a.getAttribute("data-scroll") === key));
+            }
+          });
+        },
+        { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+      );
+      root.querySelectorAll("section[id^='cw-']").forEach((s) => spy.observe(s));
+    }
+  }
+
+  async function initCreativeWorkspace() {
+    if (cwState.sceneStarted || cwState.sceneFailed) return;
+    cwState.sceneStarted = true;
+    let THREE;
+    try {
+      THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+    } catch (e) {
+      cwState.sceneFailed = true;
+      const canvas = byId("cw-stage");
+      if (canvas) canvas.style.display = "none";
+      const hint = byId("cw-art-hint");
+      if (hint) hint.style.display = "none";
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add("in-view");
-            io.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    reveals.forEach((el) => io.observe(el));
+    try {
+      runCreativeWorkspace(THREE);
+    } catch (e) {
+      cwState.sceneFailed = true;
+      const canvas = byId("cw-stage");
+      if (canvas) canvas.style.display = "none";
+      const hint = byId("cw-art-hint");
+      if (hint) hint.style.display = "none";
+    }
+  }
 
-    const sections = Array.prototype.slice.call(root.querySelectorAll("section[id]"));
-    const spy = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            root
-              .querySelectorAll(".nm-links a[data-scroll]")
-              .forEach((a) => a.classList.toggle("active", a.getAttribute("data-scroll") === en.target.id));
-          }
-        });
-      },
-      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
-    );
-    sections.forEach((s) => spy.observe(s));
+  function runCreativeWorkspace(THREE) {
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isMobile=innerWidth<820;
+    let renderer;
+    try{
+      renderer=new THREE.WebGLRenderer({canvas:byId('cw-stage'),antialias:true});
+    }catch(e){byId('cw-stage').style.display='none';throw e;}
+    renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.4:1.8));
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.06;
+    const scene=new THREE.Scene();
+    scene.background=new THREE.Color(0xf6f1e8);
+    scene.fog=new THREE.Fog(0xf6f1e8,26,60);
+    const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120);
+    camera.position.set(7.5,4.6,13);
+
+    /* natural light: soft daylight from the window, gentle fill */
+    scene.add(new THREE.HemisphereLight(0xfff6e8,0xcbb99e,.85));
+    const sun=new THREE.DirectionalLight(0xffe9c4,2.5);
+    sun.position.set(-11,9,5);sun.castShadow=true;
+    sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
+    sun.shadow.camera.left=-14;sun.shadow.camera.right=14;
+    sun.shadow.camera.top=14;sun.shadow.camera.bottom=-8;
+    sun.shadow.radius=6;sun.shadow.bias=-.0004;
+    scene.add(sun);
+    const fill=new THREE.DirectionalLight(0xe8eef7,.5);
+    fill.position.set(9,6,10);scene.add(fill);
+
+    /* materials */
+    function woodTexture(base='#c8a06b',dark='#a87f4e'){
+      const c=document.createElement('canvas');c.width=512;c.height=512;
+      const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
+      for(let i=0;i<90;i++){
+        g.strokeStyle=dark;g.globalAlpha=.05+Math.random()*.12;
+        g.lineWidth=.6+Math.random()*2.2;g.beginPath();
+        const y=Math.random()*512;g.moveTo(0,y);
+        for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin(x*.02+i)*3);
+        g.stroke();
+      }
+      const tex=new THREE.CanvasTexture(c);
+      tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;
+      return tex;
+    }
+    const oak=new THREE.MeshStandardMaterial({map:woodTexture(),roughness:.62});
+    const oakDark=new THREE.MeshStandardMaterial({map:woodTexture('#a87f4e','#8a663c'),roughness:.68});
+    const wallMat=new THREE.MeshStandardMaterial({color:0xf1e9db,roughness:.95});
+    const floorMat=new THREE.MeshStandardMaterial({map:woodTexture('#d9bd92','#c2a374'),roughness:.8});
+    floorMat.map.repeat.set(6,6);
+    const whiteMat=new THREE.MeshStandardMaterial({color:0xfbf8f2,roughness:.5});
+    const graphite=new THREE.MeshStandardMaterial({color:0x35322e,roughness:.45,metalness:.35});
+    const alu=new THREE.MeshStandardMaterial({color:0xc9ccd1,roughness:.32,metalness:.85});
+    const fabric=new THREE.MeshStandardMaterial({color:0xb9ac97,roughness:.95});
+    const ceramic=new THREE.MeshStandardMaterial({color:0xe9e2d4,roughness:.35});
+    const leafMat=new THREE.MeshStandardMaterial({color:0x6d8a60,roughness:.8,side:THREE.DoubleSide});
+
+    function box(w,h,d,mat,x=0,y=0,z=0){
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+      m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m;
+    }
+    const room=new THREE.Group();scene.add(room);
+
+    /* room: floor, back wall, side wall, rug */
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,44),floorMat);
+    floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;room.add(floor);
+    const backWall=new THREE.Mesh(new THREE.PlaneGeometry(60,26),wallMat);
+    backWall.position.set(0,13,-4.6);backWall.receiveShadow=true;room.add(backWall);
+    const sideWall=new THREE.Mesh(new THREE.PlaneGeometry(44,26),
+      new THREE.MeshStandardMaterial({color:0xece2d2,roughness:.95}));
+    sideWall.rotation.y=Math.PI/2;sideWall.position.set(-11,13,6);
+    sideWall.receiveShadow=true;room.add(sideWall);
+    const rug=box(13,.06,8,new THREE.MeshStandardMaterial({color:0xe4d8c3,roughness:1}),.4,.03,2.6);
+    rug.castShadow=false;room.add(rug);
+
+    /* window on the side wall: frame, bright panes, soft light patch */
+    const windowGroup=new THREE.Group();
+    windowGroup.position.set(-10.9,6.4,1.5);windowGroup.rotation.y=Math.PI/2;
+    const paneMat=new THREE.MeshBasicMaterial({color:0xfff3da});
+    const pane=new THREE.Mesh(new THREE.PlaneGeometry(6.4,8.6),paneMat);
+    windowGroup.add(pane);
+    [[0,4.4,6.8,.28],[0,-4.4,6.8,.28],[-3.35,0,.28,9.1],[3.35,0,.28,9.1],
+     [0,0,.14,8.6],[-1.65,0,.1,8.6],[1.65,0,.1,8.6],[0,1.45,6.4,.1],[0,-1.45,6.4,.1]]
+     .forEach(([x,y,w,h])=>windowGroup.add(box(w,h,.22,whiteMat,x,y,.06)));
+    room.add(windowGroup);
+    const lightPatch=new THREE.Mesh(new THREE.PlaneGeometry(11,7),
+      new THREE.MeshBasicMaterial({color:0xffedc9,transparent:true,opacity:.16,depthWrite:false}));
+    lightPatch.rotation.x=-Math.PI/2;lightPatch.rotation.z=.5;
+    lightPatch.position.set(-4.4,.08,2.4);room.add(lightPatch);
+
+    /* framed print + small shelf with books on the back wall */
+    const frame=box(3.3,3.9,.14,oakDark,5.6,7.7,-4.45);room.add(frame);
+    const matBoard=box(2.95,3.55,.05,whiteMat,5.6,7.7,-4.36);room.add(matBoard);
+    const portraitTex=new THREE.TextureLoader().load(PROFILE.logo);
+    portraitTex.colorSpace=THREE.SRGBColorSpace;
+    const portrait=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),
+      new THREE.MeshBasicMaterial({map:portraitTex}));
+    portrait.position.set(5.6,7.95,-4.32);room.add(portrait);
+    const namePlate=box(1.5,.3,.04,alu,5.6,6.32,-4.34);room.add(namePlate);
+    room.add(box(4.4,.16,1,oak,5.6,4.6,-4.05));
+    ['#8a4b3a','#274690','#5d7a52','#c8a06b','#35322e'].forEach((c,i)=>{
+      room.add(box(.42,1.5+((i*37)%3)*.16,.72,
+        new THREE.MeshStandardMaterial({color:c,roughness:.8}),4.05+i*.5,5.45,-4.05));
+    });
+    const shelfPlantPot=new THREE.Mesh(new THREE.CylinderGeometry(.34,.27,.55,20),ceramic);
+    shelfPlantPot.position.set(7.3,4.96,-4.05);shelfPlantPot.castShadow=true;room.add(shelfPlantPot);
+
+    /* the desk */
+    const desk=new THREE.Group();room.add(desk);
+    const deskTop=box(10.6,.32,4.4,oak,0,3.05,-.6);desk.add(deskTop);
+    [[-4.9,-2.4],[4.9,-2.4],[-4.9,1.2],[4.9,1.2]].forEach(([x,z])=>{
+      desk.add(box(.3,2.9,.3,oakDark,x,1.45,z));
+    });
+    desk.add(box(3.4,2.1,3.9,whiteMat,3.4,1.6,-.65)); /* drawer unit */
+    [2.35,1.62,.9].forEach(y=>{
+      desk.add(box(3.0,.05,.06,alu,3.4,y,1.33));
+    });
+
+    /* monitor: the showcase screen */
+    const monitor=new THREE.Group();monitor.position.set(.7,3.21,-1.7);desk.add(monitor);
+    monitor.add(box(2.3,.14,1.5,graphite,0,.07,0));
+    monitor.add(box(.34,1.7,.24,graphite,0,.95,-.28));
+    const monitorFrame=box(6.1,3.7,.18,graphite,0,3.05,0);monitor.add(monitorFrame);
+    function screenCanvas(draw){
+      const c=document.createElement('canvas');c.width=1024;c.height=600;
+      draw(c.getContext('2d'),1024,600);
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+    }
+    const homeScreen=screenCanvas((g,w,h)=>{
+      g.fillStyle='#faf6ee';g.fillRect(0,0,w,h);
+      g.fillStyle='#274690';g.font='500 30px Inter,sans-serif';
+      g.fillText('H U S S E I N   T A H A',70,120);
+      g.fillStyle='#26231f';g.font='400 92px Georgia,serif';
+      g.fillText('Full Stack',66,248);g.fillText('Developer',66,352);
+      g.fillStyle='#5c564c';g.font='300 36px Inter,sans-serif';
+      g.fillText('React \u00b7 Next.js \u00b7 NestJS \u00b7 TypeScript',70,438);
+      g.fillStyle='#c8a06b';g.fillRect(70,486,180,6);
+    });
+    const monitorScreen=new THREE.Mesh(new THREE.PlaneGeometry(5.78,3.38),
+      new THREE.MeshBasicMaterial({map:homeScreen}));
+    monitorScreen.position.set(0,3.05,.11);monitor.add(monitorScreen);
+
+    /* generated canvas artwork in the same warm v12 palette */
+    const CW_PALETTES=[
+      ['#f6f1e8','#e0aa6e','#274690'],['#efe7da','#c8a06b','#35322e'],
+      ['#fbf8f2','#b07a56','#5d7a52'],['#f1e9db','#8a4b3a','#274690'],
+      ['#ece2d2','#c0563a','#35322e'],['#f6f1e8','#5d7a52','#8a663c']
+    ];
+    function cwInitials(name){
+      const parts=String(name).split(/[^A-Za-z0-9]+/).filter(Boolean);
+      if(!parts.length)return 'HT';
+      if(parts.length===1)return parts[0].slice(0,2).toUpperCase();
+      return (parts[0][0]+parts[1][0]).toUpperCase();
+    }
+    function cwWrap(g,text,x,y,maxWidth,lineHeight,maxLines){
+      const words=String(text||'').split(/\s+/).filter(Boolean);
+      let line='',lines=0;
+      for(const word of words){
+        const test=line?line+' '+word:word;
+        if(g.measureText(test).width>maxWidth&&line){
+          g.fillText(line,x,y);y+=lineHeight;lines++;line=word;
+          if(maxLines&&lines>=maxLines-1)break;
+        }else line=test;
+      }
+      if(line&&(!maxLines||lines<maxLines))g.fillText(line,x,y);
+      return y;
+    }
+    function cwRoundRect(g,x,y,w,h,r){
+      g.beginPath();
+      if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);
+      g.fill();
+    }
+    /* monitor = the current project, drawn as a browser window */
+    function browserTexture(project,index){
+      const c=document.createElement('canvas');c.width=1280;c.height=748;
+      const g=c.getContext('2d');
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+      const url='github.com/HussienTaha/'+project.repo;
+      const pal=CW_PALETTES[index%CW_PALETTES.length];
+      /* browser chrome */
+      g.fillStyle='#1b1d23';g.fillRect(0,0,1280,748);
+      g.fillStyle='#262932';g.fillRect(0,0,1280,92);
+      ['#ff5f57','#febc2e','#28c840'].forEach((col,i)=>{
+        g.fillStyle=col;g.beginPath();g.arc(42+i*38,34,11,0,7);g.fill();});
+      g.fillStyle='#343945';cwRoundRect(g,170,12,430,46,12);
+      g.fillStyle='#e8e2d4';g.font='500 25px Inter,sans-serif';
+      g.fillText(project.name.slice(0,26),196,44);
+      g.fillStyle='#1e2129';g.fillRect(0,58,1280,52);
+      g.fillStyle='#9aa3b2';g.font='400 30px Inter,sans-serif';
+      g.fillText('\u2039  \u203a  \u27f3',34,96);
+      g.fillStyle='#2c303c';cwRoundRect(g,190,66,900,38,19);
+      g.fillStyle='#e0aa6e';g.font='500 23px Inter,sans-serif';
+      g.fillText('\uD83D\uDD12',214,94);
+      g.fillStyle='#d9d3c4';g.font='400 24px Inter,sans-serif';
+      g.fillText(url,252,94);
+      /* generated project poster preview (warm v12 palette) */
+      const grad=g.createLinearGradient(0,110,1280,748);
+      grad.addColorStop(0,pal[0]);grad.addColorStop(1,'#e4d8c3');
+      g.fillStyle=grad;g.fillRect(0,110,1280,638);
+      g.globalAlpha=.16;g.fillStyle=pal[1];
+      g.beginPath();g.arc(1080,300,300,0,7);g.fill();
+      g.beginPath();g.arc(150,690,190,0,7);g.fill();
+      g.globalAlpha=1;
+      g.fillStyle=pal[2];g.font='500 30px Inter,sans-serif';
+      g.fillText('H U S S E I N   T A H A   \u00b7   P R O J E C T',80,220);
+      g.fillStyle='#26231f';g.font='400 84px Georgia,serif';
+      cwWrap(g,project.name,76,330,900,92,2);
+      g.fillStyle='#5c564c';g.font='300 34px Inter,sans-serif';
+      cwWrap(g,project.desc,80,520,880,46,3);
+      g.fillStyle=pal[1];g.fillRect(80,660,180,7);
+      g.fillStyle=pal[2];g.font='500 28px Inter,sans-serif';
+      g.fillText(project.tech.join('  \u00b7  '),290,672);
+      g.fillStyle=pal[2];g.globalAlpha=.85;g.font='400 150px Georgia,serif';
+      g.fillText(cwInitials(project.name),1010,650);g.globalAlpha=1;
+      tex.needsUpdate=true;
+      return tex;
+    }
+    const projectTextures=cwProjects.map(browserTexture);
+
+    /* laptop, open, angled */
+    const laptop=new THREE.Group();laptop.position.set(-3.6,3.21,-.5);laptop.rotation.y=.42;desk.add(laptop);
+    laptop.add(box(2.9,.12,2,alu,0,.06,0));
+    const laptopScreenGroup=new THREE.Group();
+    laptopScreenGroup.position.set(0,.1,-.95);laptopScreenGroup.rotation.x=-1.88;
+    laptop.add(laptopScreenGroup);
+    laptopScreenGroup.add(box(2.9,1.95,.09,alu,0,.97,0));
+    const codeScreen=screenCanvas((g,w,h)=>{
+      g.fillStyle='#2b2926';g.fillRect(0,0,w,h);
+      const colors=['#c8a06b','#9db8e8','#a8c69f','#e8e2d4','#8a8578'];
+      let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+      for(let row=0;row<15;row++){
+        let x=56+((row%4)*36);
+        for(let seg=0;seg<4;seg++){
+          const len=60+rnd()*190;
+          g.fillStyle=colors[Math.floor(rnd()*colors.length)];
+          g.globalAlpha=.85;g.fillRect(x,52+row*36,len,15);x+=len+26;
+          if(x>900)break;
+        }
+      }
+    });
+    const laptopScreen=new THREE.Mesh(new THREE.PlaneGeometry(2.66,1.72),
+      new THREE.MeshBasicMaterial({map:codeScreen}));
+    laptopScreen.position.set(0,.97,.06);laptopScreenGroup.add(laptopScreen);
+
+    /* keyboard + mouse */
+    const keyboard=new THREE.Group();keyboard.position.set(.7,3.27,.85);desk.add(keyboard);
+    keyboard.add(box(4.3,.14,1.45,whiteMat,0,0,0));
+    {
+      const keyGeo=new THREE.BoxGeometry(.24,.09,.24);
+      const keys=new THREE.InstancedMesh(keyGeo,
+        new THREE.MeshStandardMaterial({color:0xece5d8,roughness:.6}),70);
+      const dummy=new THREE.Object3D();let idx=0;
+      for(let r=0;r<5;r++)for(let c=0;c<14;c++){
+        dummy.position.set(-1.95+c*.3,.1,-.52+r*.27);
+        dummy.updateMatrix();keys.setMatrixAt(idx++,dummy.matrix);
+      }
+      keys.castShadow=true;keyboard.add(keys);
+    }
+    const mouseMesh=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),whiteMat);
+    mouseMesh.scale.set(.85,.5,1.25);mouseMesh.position.set(3.35,3.36,.85);
+    mouseMesh.castShadow=true;desk.add(mouseMesh);
+
+    /* mug, notebook, pencil, plant, lamp */
+    const mug=new THREE.Group();mug.position.set(-1.9,3.21,1.05);desk.add(mug);
+    const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.34,.3,.72,26),ceramic);
+    mugBody.position.y=.36;mugBody.castShadow=true;mug.add(mugBody);
+    const coffee=new THREE.Mesh(new THREE.CircleGeometry(.3,26),
+      new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.25}));
+    coffee.rotation.x=-Math.PI/2;coffee.position.y=.68;mug.add(coffee);
+    const handle=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,12,26,Math.PI),ceramic);
+    handle.position.set(.36,.38,0);handle.rotation.z=-Math.PI/2;mug.add(handle);
+
+    const notebook=box(1.7,.09,2.3,new THREE.MeshStandardMaterial({color:0x274690,roughness:.75}),
+      -3.1,3.26,1.15);
+    notebook.rotation.y=-.28;desk.add(notebook);
+    const pages=box(1.58,.1,2.18,whiteMat,-3.08,3.27,1.13);pages.rotation.y=-.28;desk.add(pages);
+    const pencil=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.5,8),
+      new THREE.MeshStandardMaterial({color:0xc8a06b,roughness:.6}));
+    pencil.rotation.set(Math.PI/2,0,.9);pencil.position.set(-2.2,3.3,1.5);
+    pencil.castShadow=true;desk.add(pencil);
+
+    function plant(x,y,z,scale=1){
+      const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);
+      const pot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.33,.68,22),
+        new THREE.MeshStandardMaterial({color:0xb07a56,roughness:.85}));
+      pot.position.y=.34;pot.castShadow=true;g.add(pot);
+      for(let i=0;i<11;i++){
+        const leaf=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),leafMat);
+        const a=i/11*Math.PI*2;
+        leaf.scale.set(.16,1.15,.42);
+        leaf.position.set(Math.cos(a)*.3,1.15+((i*29)%4)*.14,Math.sin(a)*.3);
+        leaf.rotation.set(Math.sin(a)*.55,0,Math.cos(a)*.55);
+        leaf.castShadow=true;g.add(leaf);
+      }
+      return g;
+    }
+    desk.add(plant(4.55,3.21,-1.9,.95));
+    room.add(plant(-9.3,0,3.9,1.75));
+
+    const lamp=new THREE.Group();lamp.position.set(-4.7,3.21,-2);desk.add(lamp);
+    const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.14,26),graphite);
+    lampBase.position.y=.07;lampBase.castShadow=true;lamp.add(lampBase);
+    const lampArm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.4,12),graphite);
+    lampArm.position.set(.55,1.7,0);lampArm.rotation.z=-.34;lampArm.castShadow=true;lamp.add(lampArm);
+    const shade=new THREE.Mesh(new THREE.ConeGeometry(.72,1.05,28,1,true),
+      new THREE.MeshStandardMaterial({color:0xe9e2d4,roughness:.6,side:THREE.DoubleSide}));
+    shade.position.set(1.35,3.45,0);shade.rotation.z=.5;shade.castShadow=true;lamp.add(shade);
+
+
+    /* night extras: moon, stars, string lights, clock, steam */
+    const moon=new THREE.Mesh(new THREE.CircleGeometry(.85,40),
+      new THREE.MeshBasicMaterial({color:0xf7ecd2,transparent:true,opacity:0}));
+    moon.position.set(1.1,2.9,.02);windowGroup.add(moon);
+    const moonGlow=new THREE.Mesh(new THREE.CircleGeometry(1.5,40),
+      new THREE.MeshBasicMaterial({color:0xf7ecd2,transparent:true,opacity:0,depthWrite:false}));
+    moonGlow.position.set(1.1,2.9,.01);windowGroup.add(moonGlow);
+    const starGeo=new THREE.BufferGeometry();
+    {
+      const pts=[];
+      for(let i=0;i<140;i++)pts.push((Math.random()-.5)*6.2,(Math.random()-.5)*8.4,.03);
+      starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+    }
+    const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({
+      color:0xfff6dd,size:.055,transparent:true,opacity:0}));
+    windowGroup.add(stars);
+
+    const bulbMat=new THREE.MeshBasicMaterial({color:0xffc98a,transparent:true,opacity:0});
+    for(let i=0;i<13;i++){
+      const x=3.6+i*.34,y=4.42-Math.sin(i/12*Math.PI)*.34;
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),bulbMat);
+      bulb.position.set(x,y,-3.5);room.add(bulb);
+    }
+    const stringLight=new THREE.PointLight(0xffbe78,0,13,1.8);
+    stringLight.position.set(5.6,4.6,-2.6);room.add(stringLight);
+
+    const clockGroup=new THREE.Group();clockGroup.position.set(-6.9,8.6,-4.42);room.add(clockGroup);
+    const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,44),whiteMat);
+    clockFace.rotation.x=Math.PI/2;clockGroup.add(clockFace);
+    const clockRim=new THREE.Mesh(new THREE.TorusGeometry(1.05,.07,12,48),oakDark);
+    clockGroup.add(clockRim);
+    function hand(len,w,mat){
+      const g=new THREE.Group();
+      const m=box(w,len,.04,mat,0,len/2-.12,.09);g.add(m);clockGroup.add(g);return g;
+    }
+    const hourHand=hand(.55,.09,graphite),minuteHand=hand(.82,.06,graphite);
+    const secondHand=hand(.9,.03,new THREE.MeshBasicMaterial({color:0xc0563a}));
+
+    const steamMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});
+    const steam=[];
+    for(let i=0;i<7;i++){
+      const puff=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),steamMat);
+      puff.position.set(-1.9,3.95+i*.17,1.05);
+      puff.userData.phase=i*.9;desk.add(puff);steam.push(puff);
+    }
+    const lampLight=new THREE.PointLight(0xffc98a,0,17,1.7);
+    lampLight.position.set(-3.3,6.6,-2);lampLight.castShadow=true;
+    lampLight.shadow.mapSize.set(1024,1024);desk.add(lampLight);
+    const bulbGlow=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),
+      new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,depthWrite:false}));
+    bulbGlow.position.set(-3.35,6.66,-2);desk.add(bulbGlow);
+    const screenGlow=new THREE.PointLight(0xdfe8ff,0,13,1.8);
+    screenGlow.position.set(.7,6.2,.6);desk.add(screenGlow);
+
+
+    /* ---- gallery wall: framed posters of Hussien's projects ---- */
+    const FRAME_ITEMS=[
+      {title:'Hussein Taha',meta:'Full Stack Developer \u00b7 Cairo, Egypt'},
+      ...REPOS.map(r=>({title:r.name,
+        meta:(r.language||'Code')+' \u00b7 Updated '+(r.updated||'')}))
+    ];
+    function framePosterTexture(item,index){
+      const c=document.createElement('canvas');c.width=512;c.height=660;
+      const g=c.getContext('2d');
+      const pal=CW_PALETTES[index%CW_PALETTES.length];
+      const grad=g.createLinearGradient(0,0,512,660);
+      grad.addColorStop(0,pal[0]);grad.addColorStop(1,'#e4d8c3');
+      g.fillStyle=grad;g.fillRect(0,0,512,660);
+      g.globalAlpha=.18;g.fillStyle=pal[1];
+      g.beginPath();g.arc(420,140,170,0,7);g.fill();
+      g.beginPath();g.arc(60,580,130,0,7);g.fill();
+      g.globalAlpha=.5;g.strokeStyle=pal[1];g.lineWidth=3;
+      g.strokeRect(26,26,460,608);g.globalAlpha=1;
+      g.fillStyle=pal[2];g.font='400 150px Georgia,serif';g.textAlign='center';
+      g.fillText(cwInitials(item.title),256,300);
+      g.fillStyle=pal[1];g.fillRect(196,345,120,6);
+      g.fillStyle='#26231f';g.font='500 40px Georgia,serif';
+      cwWrap(g,item.title,256,430,420,48,3);
+      g.fillStyle='#5c564c';g.font='400 25px Inter,sans-serif';
+      cwWrap(g,item.meta,256,575,420,34,2);
+      g.fillStyle=pal[2];g.font='500 20px Inter,sans-serif';
+      g.fillText('H U S S E I N   T A H A',256,628);
+      g.textAlign='left';
+      const tex=new THREE.CanvasTexture(c);
+      tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+      return tex;
+    }
+    const rightWall=new THREE.Mesh(new THREE.PlaneGeometry(44,26),
+      new THREE.MeshStandardMaterial({color:0xe9dfcf,roughness:.95}));
+    rightWall.rotation.y=-Math.PI/2;rightWall.position.set(12.5,13,6);
+    rightWall.receiveShadow=true;room.add(rightWall);
+    const artFrames=[];
+    function hangArt(index,x,y,z,rotY,w=2.05,h=2.65){
+      const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;
+      const fr=box(w+.24,h+.24,.13,oakDark,0,0,0);g.add(fr);
+      const mat=box(w+.06,h+.06,.05,whiteMat,0,0,.05);g.add(mat);
+      const tex=framePosterTexture(FRAME_ITEMS[index],index);
+      const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+        new THREE.MeshBasicMaterial({map:tex}));
+      art.position.z=.09;g.add(art);
+      const spotBar=box(w*.7,.07,.07,graphite,0,h/2+.32,.3);g.add(spotBar);
+      g.userData={index,title:FRAME_ITEMS[index].title,meta:FRAME_ITEMS[index].meta+' · Hussein Taha',
+        camPos:new THREE.Vector3(),lookPos:new THREE.Vector3(x,y,z)};
+      const dir=new THREE.Vector3(Math.sin(rotY),0,Math.cos(rotY));
+      const dist=innerWidth<820?8.6:5.4;
+      g.userData.camPos.set(x+dir.x*dist,y+.15,z+dir.z*dist);
+      room.add(g);artFrames.push(g);
+      fr.userData.artGroup=g;art.userData.artGroup=g;mat.userData.artGroup=g;
+      return g;
+    }
+    /* back wall gallery (around clock, monitor and portrait) */
+    hangArt(4,-9.3,8.7,-4.42,0,2.3,2.9);
+    hangArt(6,-3.9,9.3,-4.42,0,2.15,2.75);
+    hangArt(2,-1.1,9.5,-4.42,0,2.0,2.55);
+    hangArt(8,1.7,9.4,-4.42,0,2.05,2.65);
+    hangArt(12,9.4,8.9,-4.42,0,2.15,2.75);
+    hangArt(0,-9.2,5.2,-4.42,0,1.9,2.45);
+    hangArt(14,-4.1,5.9,-4.42,0,1.8,2.3);
+    hangArt(9,-6.35,5.15,-4.42,0,1.85,2.4);
+    hangArt(15,9.5,5.3,-4.42,0,1.95,2.5);
+    hangArt(13,-1.2,12.3,-4.42,0,1.9,2.4);
+    /* right wall gallery */
+    hangArt(1,12.35,8.8,-1.5,-Math.PI/2,2.05,2.65);
+    hangArt(5,12.35,8.8,2.2,-Math.PI/2,2.05,2.65);
+    hangArt(7,12.35,8.8,5.9,-Math.PI/2,2.05,2.65);
+    hangArt(10,12.35,5.1,-1.5,-Math.PI/2,1.95,2.5);
+    hangArt(11,12.35,5.1,2.2,-Math.PI/2,1.95,2.5);
+    hangArt(3,12.35,5.1,5.9,-Math.PI/2,1.95,2.5);
+
+    /* click a frame -> camera glides to it */
+    let focusedArt=null,focusBlend=0;
+    const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+    const captionEl=byId('cw-art-caption');
+    function focusArt(g){
+      focusedArt=g;
+      byId('cw-art-title').textContent=g.userData.title;
+      byId('cw-art-meta').textContent=
+        g.userData.meta+' · '+(g.userData.index+1)+' / '+FRAME_ITEMS.length;
+      captionEl.classList.add('show');
+      byId('cw-art-hint').style.opacity=0;
+    }
+    function unfocusArt(){
+      focusedArt=null;captionEl.classList.remove('show');
+    }
+    function stepArt(dir){
+      if(!focusedArt)return;
+      const next=artFrames.find(g=>g.userData.index===(focusedArt.userData.index+dir+FRAME_ITEMS.length)%FRAME_ITEMS.length);
+      focusArt(next);
+    }
+    byId('cw-art-close').addEventListener('click',unfocusArt);
+    byId('cw-art-prev').addEventListener('click',()=>stepArt(-1));
+    byId('cw-art-next').addEventListener('click',()=>stepArt(1));
+    addEventListener('keydown',e=>{
+      if(currentMode!=='site')return;
+      if(e.key==='Escape')unfocusArt();
+      if(e.key==='ArrowRight')stepArt(1);
+      if(e.key==='ArrowLeft')stepArt(-1);
+    });
+    addEventListener('wheel',()=>{if(currentMode==='site'&&focusedArt)unfocusArt();},{passive:true});
+    let downPos=null;
+    renderer.domElement.style.touchAction='pan-y';
+    addEventListener('pointerdown',e=>{if(currentMode==='site')downPos=[e.clientX,e.clientY];});
+    addEventListener('pointerup',e=>{
+      if(!downPos)return;
+      const moved=Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1]);
+      downPos=null;
+      if(currentMode!=='site'||moved>6||e.target.closest('a,button,.cw-nav,.cw-panel,#cw-art-caption'))return;
+      pointer.x=e.clientX/innerWidth*2-1;
+      pointer.y=-(e.clientY/innerHeight*2-1);
+      raycaster.setFromCamera(pointer,camera);
+      const hits=raycaster.intersectObjects(artFrames,true);
+      if(hits.length&&hits[0].object.userData.artGroup){
+        focusArt(hits[0].object.userData.artGroup);
+      }
+    });
+    addEventListener('pointermove',e=>{
+      if(currentMode!=='site'||focusedArt)return;
+      pointer.x=e.clientX/innerWidth*2-1;
+      pointer.y=-(e.clientY/innerHeight*2-1);
+      raycaster.setFromCamera(pointer,camera);
+      const hits=raycaster.intersectObjects(artFrames,true);
+      const rootEl=byId('site-root');if(rootEl)rootEl.style.cursor=hits.length?'pointer':'';
+    });
+
+    /* ---- camera choreography: small, slow, reversible ---- */
+    let keyframes=[];
+    function buildKeyframes(){
+      const max=document.documentElement.scrollHeight-innerHeight;
+      const at=(id,frac)=>{
+        const el=document.getElementById(id);
+        if(!el)return 1;
+        const top=el.getBoundingClientRect().top+window.pageYOffset;
+        return Math.min(1,Math.max(0,(top+el.offsetHeight*frac-innerHeight*.5)/max));
+      };
+      keyframes=[
+       {p:0,cam:[7.6,4.7,13.2],look:[-.6,3.9,-.8]},
+       {p:at('cw-about',.45),cam:[-6.4,4.4,11.6],look:[1.4,3.8,-.8]},
+       {p:at('cw-projects',.1),cam:[5.4,4.5,10.6],look:[-.8,4.4,-1.4]},
+       {p:at('cw-skills',.45),cam:[-5.6,5.1,12.4],look:[1.2,4,-.8]},
+       {p:at('cw-experience',.4),cam:[6.8,4.9,12.8],look:[-1.2,3.9,-.8]},
+       {p:1,cam:[8.4,5.3,15.2],look:[-.8,4.1,-.8]}
+      ].sort((a,b)=>a.p-b.p);
+    }
+    buildKeyframes();
+    addEventListener('resize',()=>{
+      isMobile=innerWidth<820;
+      camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.4:1.8));
+      renderer.setSize(innerWidth,innerHeight);
+      buildKeyframes();
+    });
+    const mouse={x:0,y:0};
+    addEventListener('pointermove',e=>{
+      if(currentMode!=='site')return;
+      mouse.x=e.clientX/innerWidth*2-1;
+      mouse.y=-(e.clientY/innerHeight*2-1);
+    });
+
+    /* ---- day / night ---- */
+    let nightTarget=cwState.night?1:0,nightMix=nightTarget;
+    const dayState={bg:new THREE.Color(0xf6f1e8),wall:new THREE.Color(0xf1e9db),
+      side:new THREE.Color(0xece2d2),pane:new THREE.Color(0xfff3da),
+      sun:2.5,sunColor:new THREE.Color(0xffe9c4),hemi:.85,fill:.5,exposure:1.06};
+    const nightState={bg:new THREE.Color(0x17181d),wall:new THREE.Color(0x2a2b31),
+      side:new THREE.Color(0x23242a),pane:new THREE.Color(0x1b2742),
+      sun:.55,sunColor:new THREE.Color(0xa9c3e8),hemi:.22,fill:.08,exposure:1.0};
+    const hemi=scene.children.find(o=>o.isHemisphereLight);
+    function applyTheme(m){
+      scene.background.lerpColors(dayState.bg,nightState.bg,m);
+      scene.fog.color.copy(scene.background);
+      wallMat.color.lerpColors(dayState.wall,nightState.wall,m);
+      sideWall.material.color.lerpColors(dayState.side,nightState.side,m);
+      rightWall.material.color.lerpColors(dayState.side,nightState.side,m);
+      paneMat.color.lerpColors(dayState.pane,nightState.pane,m);
+      sun.color.lerpColors(dayState.sunColor,nightState.sunColor,m);
+      hemi.intensity=dayState.hemi+(nightState.hemi-dayState.hemi)*m;
+      fill.intensity=dayState.fill+(nightState.fill-dayState.fill)*m;
+      renderer.toneMappingExposure=dayState.exposure+(nightState.exposure-dayState.exposure)*m;
+      moon.material.opacity=m;moonGlow.material.opacity=m*.18;
+      stars.material.opacity=m*.95;
+      bulbMat.opacity=m;stringLight.intensity=m*26;
+      lampLight.intensity=m*95;bulbGlow.material.opacity=m*.55;
+      screenGlow.intensity=m*30;
+      steamMat.opacity=m*.32;
+      lightPatch.material.opacity=.16*(1-m)+.05*m;
+      lightPatch.material.color.setHex(m>.5?0xa9c3e8:0xffedc9);
+    }
+    applyTheme(nightMix);
+
+    const smoothstep=t=>t*t*(3-2*t);
+    let smoothProgress=0,currentProject=-2;
+    const clock=new THREE.Clock();
+
+    function animate(){
+      requestAnimationFrame(animate);
+      if(currentMode!=='site'||document.hidden)return;
+      const t=clock.getElapsedTime();
+      const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+      cwState.progress=Math.min(1,Math.max(0,window.pageYOffset/maxScroll));
+      const target=cwState.progress;
+      smoothProgress+=(target-smoothProgress)*(reducedMotion?1:.045);
+      const p=smoothProgress;
+      let i=0;
+      while(i<keyframes.length-2&&p>keyframes[i+1].p)i++;
+      const k0=keyframes[i],k1=keyframes[i+1];
+      const local=smoothstep(Math.min(1,Math.max(0,(p-k0.p)/Math.max(.0001,k1.p-k0.p))));
+      const L=(a,b)=>a+(b-a)*local;
+      const mob=isMobile?1:0;
+      const scrollPos=new THREE.Vector3(
+        L(k0.cam[0],k1.cam[0])*(1-mob*.45)+mouse.x*.35,
+        L(k0.cam[1],k1.cam[1])+mob*1.6+mouse.y*.2,
+        L(k0.cam[2],k1.cam[2])+mob*7.5);
+      const scrollLook=new THREE.Vector3(
+        L(k0.look[0],k1.look[0]),L(k0.look[1],k1.look[1]),L(k0.look[2],k1.look[2]));
+      focusBlend+=((focusedArt?1:0)-focusBlend)*.05;
+      if(focusedArt&&focusBlend>.001){
+        const e=smoothstep(Math.min(1,focusBlend));
+        camera.position.lerpVectors(scrollPos,focusedArt.userData.camPos,e);
+        camera.lookAt(scrollLook.lerp(focusedArt.userData.lookPos,e));
+      }else{
+        camera.position.copy(scrollPos);
+        camera.lookAt(scrollLook);
+      }
+
+      /* monitor shows the current project, home screen otherwise */
+      const projectFloat=cwState.projectFloat;
+      const inProjects=cwState.activeProjects.size>0;
+      const wanted=inProjects?Math.round(projectFloat):-1;
+      if(wanted!==currentProject){
+        currentProject=wanted;
+        monitorScreen.material.map=wanted>=0?projectTextures[wanted]:homeScreen;
+        monitorScreen.material.needsUpdate=true;
+      }
+      nightTarget=cwState.night?1:0;
+      nightMix+=(nightTarget-nightMix)*.035;
+      if(Math.abs(nightTarget-nightMix)>.001||nightMix>.001)applyTheme(nightMix);
+      sun.intensity=(dayState.sun+(nightState.sun-dayState.sun)*nightMix)+Math.sin(t*.14)*.06;
+      const now=new Date();
+      secondHand.rotation.z=-(now.getSeconds()+now.getMilliseconds()/1000)/60*Math.PI*2;
+      minuteHand.rotation.z=-(now.getMinutes()+now.getSeconds()/60)/60*Math.PI*2;
+      hourHand.rotation.z=-((now.getHours()%12)+now.getMinutes()/60)/12*Math.PI*2;
+      steam.forEach(puff=>{
+        const cycle=((t*.24+puff.userData.phase)%1.6)/1.6;
+        puff.position.y=3.95+cycle*1.25;
+        puff.position.x=-1.9+Math.sin(t*1.3+puff.userData.phase)*.09;
+        puff.scale.setScalar(.6+cycle*1.5);
+      });
+      renderer.render(scene,camera);
+    }
+
+    animate();
   }
 
   /* ============================================================
@@ -1882,9 +2410,9 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     [
       ["home", "Home"],
       ["about", "About"],
-      ["services", "Services"],
+      ["skills", "Skills"],
       ["experience", "Experience"],
-      ["portfolio", "Portfolio"],
+      ["projects", "Projects"],
       ["contact", "Contact"],
     ].forEach((s) =>
       cmds.push({ ico: "🌐", label: "Website · " + s[1], hint: "Section", run: () => gotoSite(s[0]) })
@@ -2012,6 +2540,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
 
+    if (mode === "site") {
+      initCreativeWorkspace();
+      if (window.ScrollTrigger) {
+        requestAnimationFrame(() => window.ScrollTrigger.refresh());
+      }
+    }
     if ((location.hash || "").replace("#", "") !== mode) {
       history.replaceState(null, "", "#" + mode);
     }
@@ -2198,12 +2732,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       if (sc) {
         e.preventDefault();
         gotoSite(sc.getAttribute("data-scroll"));
-        return;
-      }
-      const sburger = e.target.closest("#site-burger");
-      if (sburger) {
-        const n = byId("site-nav");
-        if (n) n.classList.toggle("open");
         return;
       }
       const st = e.target.closest("#settings-toggle");
