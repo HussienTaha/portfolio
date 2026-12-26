@@ -1446,9 +1446,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
      scene starts lazily the first time Website mode is shown
      and pauses while another mode is active.
      ============================================================ */
-  /* v1 is the approved default (also explicit ?v=1); ?v=2 is the
-     cinematic preview built on top of the same room and data. */
-  const cwV2 = new URLSearchParams(location.search).get("v") === "2";
+  /* v2 is the approved default (also explicit ?v=2); ?v=1 keeps
+     the calmer first version available for instant rollback. Both
+     share the same room, data and photo wall. */
+  const cwV2 = new URLSearchParams(location.search).get("v") !== "1";
   window.__cwVersion = cwV2 ? 2 : 1;
   const cwState = {
     progress: 0,

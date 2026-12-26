@@ -1865,9 +1865,9 @@ kbd {
 }
 
 /* ============================================================
-   WEBSITE MODE v2 (?v=2) — cinematic preview built on v1.
-   Same warm palette; everything scoped under .cw-v2 so the
-   approved v1 default is pixel-identical without the param.
+   WEBSITE MODE v2 (default; ?v=1 keeps the calmer v1) —
+   cinematic version built on v1. Same warm palette; everything
+   scoped under .cw-v2 so ?v=1 stays exactly the calmer v1.
    ============================================================ */
 #site-root.cw-v2 .cw-loader {
   position: fixed; inset: 0; z-index: 60;
