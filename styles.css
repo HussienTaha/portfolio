@@ -1700,6 +1700,32 @@ kbd {
 #site-root.cw-night .cw-nav {
   text-shadow: 0 2px 22px rgba(0, 0, 0, 0.55);
 }
+/* soft warm scrim behind hero/contact copy so it stays readable
+   over the window, plant and rug — same palette, no new colours */
+#site-root #cw-home,
+#site-root #cw-contact { position: relative; }
+#site-root #cw-home::before,
+#site-root #cw-contact::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(68%, 980px);
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(246, 241, 232, 0.78),
+    rgba(246, 241, 232, 0.42) 55%,
+    rgba(246, 241, 232, 0));
+}
+#site-root.cw-night #cw-home::before,
+#site-root.cw-night #cw-contact::before {
+  background: linear-gradient(90deg,
+    rgba(23, 24, 29, 0.72),
+    rgba(23, 24, 29, 0.38) 55%,
+    rgba(23, 24, 29, 0));
+}
+#site-root #cw-home .cw-col,
+#site-root #cw-contact .cw-col { position: relative; z-index: 1; }
+#site-root.cw-night .cw-lede { color: #cdc4b2; }
 #site-root .cw-contact-links { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2.2rem; }
 #site-root .cw-footer {
   position: relative;
