@@ -3005,9 +3005,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   const duPhotos = [
     ...Array.from({ length: 9 }, (_, i) => ({
       src: "photos/photo-" + (i + 1) + ".jpg",
-      label: "Photo " + (i + 1) + " of 9",
+      label: "Photo " + (i + 1) + " of 10",
+      short: "Photo " + (i + 1),
     })),
-    { src: PROFILE.logo, label: "Beach portrait" },
+    { src: PROFILE.logo, label: "Beach portrait · 10 of 10", short: "Portrait" },
   ];
   const duPlanetColors = ["#38bdf8", "#818cf8", "#22d3ee", "#a78bfa", "#60a5fa"];
   const duSections = [
@@ -3087,7 +3088,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
             </div>
             <p class="du-holo-label">Holograms of the traveler — tap a photo</p>
             <div class="du-holo-grid">
-              ${duPhotos.map((p, i) => `<button type="button" class="du-holo" data-du-photo="${i}" aria-label="Open ${escapeHtml(p.label)}"><img src="${p.src}" alt="Hussein Taha — ${escapeHtml(p.label)}" loading="lazy" /><span>${escapeHtml(p.label)}</span></button>`).join("")}
+              ${duPhotos.map((p, i) => `<button type="button" class="du-holo" data-du-photo="${i}" aria-label="Open ${escapeHtml(p.label)}"><img src="${p.src}" alt="Hussein Taha — ${escapeHtml(p.label)}" loading="lazy" /><span>${escapeHtml(p.short)}</span></button>`).join("")}
             </div>
           </div>
         </section>
@@ -3209,7 +3210,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     byId("du-lightbox-img").alt = "Hussein Taha — " + p.label;
     byId("du-lightbox-title").textContent = "Hussein Taha";
     byId("du-lightbox-meta").textContent =
-      p.label + " · " + (duPhotoIndex + 1) + " / " + duPhotos.length + " · ← → to browse · Esc to return";
+      p.label + " · ← → to browse · Esc to return";
     box.hidden = false;
     requestAnimationFrame(() => box.classList.add("open"));
   }
@@ -3325,15 +3326,16 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     if (window.gsap && !reduced) {
       window.gsap.fromTo(".du-letter",
         { opacity: 0, y: 80, rotateX: -80, filter: "blur(8px)" },
-        { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: 1.2, ease: "power3.out", stagger: 0.05, delay: 0.9 });
+        { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: 1.2, ease: "power3.out", stagger: 0.05, delay: 0.9,
+          clearProps: "opacity,transform,filter" });
     }
     if (window.gsap && window.ScrollTrigger && !reduced) {
       window.gsap.registerPlugin(window.ScrollTrigger);
       reveals.forEach((el) => {
         window.gsap.fromTo(el,
-          { opacity: 0, y: 54, filter: "blur(12px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.25, ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 88%" } });
+          { opacity: 0, y: 26, filter: "blur(4px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power2.out",
+            scrollTrigger: { trigger: el, start: "top 94%" } });
       });
     } else if ("IntersectionObserver" in window && !reduced) {
       const io = new IntersectionObserver((entries) => {
@@ -3442,7 +3444,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     addNebula(-16, 9, -96, 54, "rgba(34,211,238,.42)", "rgba(76,29,149,.26)", 0.42);
     addNebula(0, 2, -126, 44, "rgba(129,140,248,.55)", "rgba(56,189,248,.2)", 0.5);
 
-    /* starfield + drifting dust */
+    /* starfield + drifting dust (round soft sprites, never square pixels) */
+    const starTexture = glowTexture("rgba(255,255,255,1)", "rgba(191,219,254,.55)");
     const makePoints = (count, spread, size, color, opacity) => {
       const pos = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
@@ -3453,20 +3456,20 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({
-        size, color, transparent: true, opacity, depthWrite: false,
+        size, color, map: starTexture, transparent: true, opacity, depthWrite: false,
         blending: THREE.AdditiveBlending, sizeAttenuation: true,
       }));
       scene.add(pts);
       return pts;
     };
-    const stars = makePoints(isMobile ? 900 : 2200, [90, 55, 165], 0.14, 0xcfe4ff, 0.9);
-    const dust = makePoints(isMobile ? 260 : 650, [46, 30, 150], 0.07, 0x93c5fd, 0.55);
+    const stars = makePoints(isMobile ? 900 : 2200, [90, 55, 165], 0.2, 0xcfe4ff, 0.9);
+    const dust = makePoints(isMobile ? 260 : 650, [46, 30, 150], 0.11, 0x93c5fd, 0.55);
 
     /* ---- Scene 01: the identity core ---- */
     const core = new THREE.Group();
     scene.add(core);
     const coreShader = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
+      uniforms: { uTime: { value: 0 }, uOpacity: { value: 1 } },
       vertexShader: `
         varying vec3 vNormal; varying vec3 vView;
         void main(){
@@ -3476,7 +3479,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `
-        uniform float uTime; varying vec3 vNormal; varying vec3 vView;
+        uniform float uTime; uniform float uOpacity; varying vec3 vNormal; varying vec3 vView;
         void main(){
           float fresnel = pow(1.0 - abs(dot(vNormal, vView)), 2.2);
           float pulse = 0.5 + 0.5 * sin(uTime * 1.4);
@@ -3486,7 +3489,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           vec3 col = mix(deep, blue, fresnel);
           col = mix(col, violet, fresnel * (0.35 + 0.3 * pulse));
           col += vec3(0.25, 0.75, 1.0) * pow(fresnel, 3.0) * (0.7 + 0.5 * pulse);
-          gl_FragColor = vec4(col, 1.0);
+          gl_FragColor = vec4(col, uOpacity);
         }`,
     });
     const coreBall = new THREE.Mesh(new THREE.IcosahedronGeometry(2.15, 5), coreShader);
@@ -3522,18 +3525,18 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       tex.colorSpace = THREE.SRGBColorSpace;
       const frame = new THREE.Group();
       const img = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.05, 1.32),
+        new THREE.PlaneGeometry(1.24, 1.56),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96, side: THREE.DoubleSide })
       );
       const border = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.17, 1.44),
+        new THREE.PlaneGeometry(1.37, 1.69),
         new THREE.MeshBasicMaterial({ color: i % 2 ? 0x8b5cf6 : 0x38bdf8, transparent: true, opacity: 0.5, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       border.position.z = -0.015;
       img.userData = { kind: "photo", index: i, label: "Hussein Taha · " + p.label };
       frame.add(border, img);
       const angle = (i / duPhotos.length) * Math.PI * 2;
-      frame.userData = { angle, radius: 5.6, speed: 0.05 + (i % 3) * 0.012, bob: Math.random() * Math.PI * 2 };
+      frame.userData = { angle, radius: 7.1, speed: 0.045, bob: Math.random() * Math.PI * 2 };
       photoOrbit.add(frame);
       return { frame, img };
     });
@@ -3604,7 +3607,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const nodeGeo = new THREE.BufferGeometry();
     nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
     const nodePoints = new THREE.Points(nodeGeo, new THREE.PointsMaterial({
-      size: 0.34, color: 0x7dd3fc, transparent: true, opacity: 0.95,
+      size: 0.42, color: 0x7dd3fc, map: starTexture, transparent: true, opacity: 0.95,
       depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     constellation.add(nodePoints);
@@ -3629,10 +3632,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
 
     /* ---- Scene 05: experience timeline beam ---- */
     const timeline = new THREE.Group();
-    timeline.position.set(6.8, 0, -112);
+    timeline.position.set(8.4, 0, -112);
     scene.add(timeline);
     const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 15, 8),
+      new THREE.CylinderGeometry(0.03, 0.03, 11, 8),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending })
     );
     beam.rotation.z = Math.PI / 2.6;
@@ -3641,13 +3644,13 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     for (let i = 0; i < 5; i++) {
       const t = i / 4 - 0.5;
       const m = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.42 - Math.abs(t) * 0.2),
+        new THREE.OctahedronGeometry(0.26 - Math.abs(t) * 0.1),
         new THREE.MeshStandardMaterial({
           color: i % 2 ? 0x8b5cf6 : 0x38bdf8, emissive: i % 2 ? 0x8b5cf6 : 0x38bdf8,
           emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.3,
         })
       );
-      m.position.set(Math.sin(Math.PI / 2.6) * t * 15 * -1, Math.cos(Math.PI / 2.6) * t * 15, 0);
+      m.position.set(Math.sin(Math.PI / 2.6) * t * 11 * -1, Math.cos(Math.PI / 2.6) * t * 11, 0);
       timeline.add(m);
       milestones.push(m);
     }
@@ -3691,7 +3694,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         new THREE.Vector3((i % 2 ? 1 : -1) * 6.4, (i % 3 - 1) * 1.1, -36 - i * 11),
       ]),
       ["du-skills", new THREE.Vector3(0, 1.2, -84), new THREE.Vector3(0, 0.5, -96)],
-      ["du-experience", new THREE.Vector3(1.5, 0.9, -103), new THREE.Vector3(6.8, 0, -112)],
+      ["du-experience", new THREE.Vector3(1.5, 0.9, -103), new THREE.Vector3(8.4, 0, -112)],
       ["du-contact", new THREE.Vector3(0, 0.5, -119), new THREE.Vector3(0, 0.4, -130)],
     ];
     let stops = [];
@@ -3733,7 +3736,18 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       pointer.y = -(e.clientY / innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(clickables, false);
-      return hits.length ? hits[0].object : null;
+      for (const hit of hits) {
+        /* only the scene the camera is actually visiting can be named:
+           photos near the core, a project planet within visiting range */
+        if (hit.distance > 16) continue;
+        if (hit.object.userData.kind === "photo" && camera.position.z < -6) continue;
+        if (hit.object.userData.kind === "project") {
+          const dz = camera.position.z - hit.object.getWorldPosition(new THREE.Vector3()).z;
+          if (dz < 3 || dz > 15) continue;
+        }
+        return hit.object;
+      }
+      return null;
     };
     addEventListener("pointerdown", (e) => { if (currentMode === "site") downPos = [e.clientX, e.clientY]; }, { passive: true });
     addEventListener("pointerup", (e) => {
@@ -3768,6 +3782,47 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         document.body.style.cursor = "";
       }
     }, { passive: true });
+
+    /* scene fades: previous worlds dissolve quickly once the camera
+       travels past them, so mid-scroll frames never look broken */
+    const fadeGroups = [];
+    const registerFade = (obj, fadeInZ, fadeOutZ) => {
+      const mats = [];
+      obj.traverse((o) => {
+        const list = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+        list.forEach((m) => {
+          if (m.userData.__duFade) return;
+          m.userData.__duFade = true;
+          if (m.uniforms && m.uniforms.uOpacity) {
+            mats.push({ m, base: 1, shader: true });
+          } else if ("opacity" in m) {
+            m.transparent = true;
+            mats.push({ m, base: m.opacity });
+          }
+        });
+      });
+      fadeGroups.push({ obj, mats, fadeInZ, fadeOutZ });
+    };
+    registerFade(core, null, -7);
+    registerFade(photoOrbit, null, -7);
+    registerFade(aboutWorld.group, -2, -27);
+    projectWorlds.forEach((w, i) => registerFade(w.group, -24 - i * 11, -39.5 - i * 11));
+    registerFade(constellation, -76, -91);
+    registerFade(timeline, -96, -108.5);
+    registerFade(portal, -110, null);
+    const applySceneFades = (camZ) => {
+      fadeGroups.forEach(({ obj, mats, fadeInZ, fadeOutZ }) => {
+        let f = 1;
+        if (fadeInZ !== null && camZ > fadeInZ) f = Math.min(f, 1 - Math.min(1, (camZ - fadeInZ) / 7));
+        if (fadeOutZ !== null && camZ < fadeOutZ) f = Math.min(f, 1 - Math.min(1, (fadeOutZ - camZ) / 5));
+        obj.visible = f > 0.01;
+        if (!obj.visible) return;
+        mats.forEach(({ m, base, shader }) => {
+          if (shader) m.uniforms.uOpacity.value = base * f;
+          else m.opacity = base * f;
+        });
+      });
+    };
 
     const smooth = (t) => t * t * (3 - 2 * t);
     const camPos = new THREE.Vector3().copy(stopsDef[0][1]);
@@ -3805,6 +3860,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       camLook.lerp(targetLook, ease);
       camera.position.copy(camPos);
       camera.lookAt(camLook);
+      applySceneFades(camPos.z);
 
       if (!reduced) {
         coreShader.uniforms.uTime.value = t;
@@ -3818,11 +3874,14 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         photoMeshes.forEach(({ frame }) => {
           const u = frame.userData;
           const ang = u.angle + t * u.speed;
+          const front = Math.max(0, Math.sin(ang));
           frame.position.set(
             Math.cos(ang) * u.radius,
-            Math.sin(t * 0.6 + u.bob) * 0.55 + Math.sin(ang * 2) * 0.7,
-            Math.sin(ang) * u.radius * 0.55
+            Math.sin(ang) * 2.5 + Math.sin(t * 0.6 + u.bob) * 0.32,
+            Math.sin(ang) * u.radius * 0.36
           );
+          const s = 1 - front * 0.22;
+          frame.scale.set(s, s, 1);
           frame.lookAt(camera.position);
         });
         aboutWorld.ball.rotation.y = t * 0.16;
@@ -3851,7 +3910,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       } else {
         photoMeshes.forEach(({ frame }) => {
           const u = frame.userData;
-          frame.position.set(Math.cos(u.angle) * u.radius, Math.sin(u.angle * 2) * 0.7, Math.sin(u.angle) * u.radius * 0.55);
+          frame.position.set(Math.cos(u.angle) * u.radius, Math.sin(u.angle) * 2.5, Math.sin(u.angle) * u.radius * 0.36);
           frame.lookAt(camera.position);
         });
       }
