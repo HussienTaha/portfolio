@@ -2084,12 +2084,12 @@ kbd {
   --du-bg: #030612;
   --du-ink: #eef2ff;
   --du-soft: rgba(203, 216, 255, .78);
-  --du-blue: #38bdf8;
-  --du-violet: #8b5cf6;
-  --du-teal: #2dd4bf;
-  --du-magenta: #e879f9;
-  --du-amber: #fbbf24;
-  --du-line: rgba(125, 170, 255, .28);
+  --du-blue: #8ec9f5;
+  --du-violet: #a79bdb;
+  --du-teal: #7fc9bd;
+  --du-magenta: #c49bd8;
+  --du-amber: #e3c188;
+  --du-line: rgba(178, 205, 240, .22);
   background: var(--du-bg);
   color: var(--du-ink);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -2099,12 +2099,12 @@ kbd {
 #site-root.du-v3 .du-fallback-bg {
   position: fixed; inset: 0; z-index: 0;
   background:
-    radial-gradient(60rem 34rem at 78% 8%, rgba(56, 130, 246, .34), transparent 60%),
-    radial-gradient(52rem 30rem at 8% 30%, rgba(124, 58, 237, .32), transparent 62%),
-    radial-gradient(44rem 26rem at 88% 55%, rgba(217, 70, 239, .2), transparent 62%),
-    radial-gradient(46rem 28rem at 12% 72%, rgba(20, 184, 166, .18), transparent 62%),
-    radial-gradient(38rem 22rem at 70% 88%, rgba(249, 115, 22, .13), transparent 62%),
-    radial-gradient(70rem 40rem at 50% 92%, rgba(14, 116, 233, .22), transparent 65%),
+    radial-gradient(60rem 34rem at 78% 8%, rgba(56, 110, 190, .15), transparent 60%),
+    radial-gradient(52rem 30rem at 8% 30%, rgba(110, 90, 190, .13), transparent 62%),
+    radial-gradient(44rem 26rem at 88% 55%, rgba(180, 120, 190, .07), transparent 62%),
+    radial-gradient(46rem 28rem at 12% 72%, rgba(70, 160, 150, .08), transparent 62%),
+    radial-gradient(38rem 22rem at 70% 88%, rgba(210, 150, 90, .06), transparent 62%),
+    radial-gradient(70rem 40rem at 50% 92%, rgba(50, 110, 190, .1), transparent 65%),
     linear-gradient(180deg, rgba(1, 2, 10, .62), rgba(4, 6, 28, .45) 46%, rgba(2, 3, 14, .66)),
     url("planets/sky-milky-way.jpg") center 38% / cover no-repeat,
     linear-gradient(180deg, #01020a 0%, #04061c 46%, #02030e 100%);
@@ -2162,7 +2162,7 @@ kbd {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 1rem clamp(1.1rem, 4vw, 3rem);
-  background: linear-gradient(180deg, rgba(3, 6, 18, .82), rgba(3, 6, 18, 0));
+  background: linear-gradient(180deg, rgba(3, 6, 18, .55), rgba(3, 6, 18, 0));
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   pointer-events: auto;
 }
@@ -2175,7 +2175,7 @@ kbd {
   display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem;
   font-size: .78rem; font-weight: 800; color: #fff;
   background: linear-gradient(135deg, #2563eb, #7c3aed);
-  box-shadow: 0 0 18px rgba(56, 189, 248, .55);
+  box-shadow: 0 6px 18px rgba(10, 30, 80, .45);
 }
 #site-root.du-v3 .du-badge {
   font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--du-blue);
@@ -2186,7 +2186,7 @@ kbd {
   color: var(--du-soft); text-decoration: none; font-size: .92rem; font-weight: 500;
   letter-spacing: .04em; transition: color .25s;
 }
-#site-root.du-v3 .du-links a:hover, #site-root.du-v3 .du-links a.active { color: #fff; text-shadow: 0 0 14px rgba(56, 189, 248, .8); }
+#site-root.du-v3 .du-links a:hover, #site-root.du-v3 .du-links a.active { color: #fff; text-shadow: 0 1px 10px rgba(1, 3, 12, .9); }
 #site-root.du-v3 .du-dots {
   position: fixed; right: clamp(.7rem, 2vw, 1.6rem); top: 50%; transform: translateY(-50%);
   z-index: 50; display: flex; flex-direction: column; gap: .85rem; pointer-events: auto;
@@ -2202,25 +2202,25 @@ kbd {
 }
 #site-root.du-v3 .du-dots button.active { color: #fff; }
 #site-root.du-v3 .du-dots button.active i {
-  background: var(--du-blue); box-shadow: 0 0 14px rgba(56, 189, 248, .95); transform: scale(1.25);
+  background: var(--du-blue); box-shadow: 0 0 8px rgba(142, 201, 245, .7); transform: scale(1.25);
 }
 #site-root.du-v3 .du-toast {
   position: fixed; left: 50%; bottom: 2rem; transform: translate(-50%, 1rem); z-index: 58;
-  background: rgba(10, 16, 44, .92); color: #fff; border: 1px solid var(--du-line);
+  background: rgba(12, 20, 46, .62); backdrop-filter: blur(12px); color: #fff; border: 1px solid var(--du-line);
   border-radius: 99px; padding: .7rem 1.3rem; font-size: .9rem; opacity: 0; pointer-events: none;
   transition: all .35s ease; box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
 }
 #site-root.du-v3 .du-toast.show { opacity: 1; transform: translate(-50%, 0); }
 #site-root.du-v3 .du-tip {
   position: fixed; z-index: 57; pointer-events: none; opacity: 0; transition: opacity .18s;
-  background: rgba(8, 13, 38, .94); border: 1px solid var(--du-line); color: #fff;
+  background: rgba(12, 20, 46, .68); backdrop-filter: blur(10px); border: 1px solid var(--du-line); color: #fff;
   font-size: .78rem; font-weight: 600; border-radius: .6rem; padding: .4rem .7rem;
   box-shadow: 0 8px 30px rgba(0, 0, 0, .5); max-width: 240px;
 }
 #du-hint {
   position: fixed; left: 1.4rem; bottom: 1.4rem; z-index: 49;
   color: var(--du-soft); font-size: .82rem; letter-spacing: .03em; text-align: center;
-  background: rgba(5, 9, 30, .55); border: 1px solid rgba(125, 170, 255, .18);
+  background: rgba(10, 16, 40, .42); border: 1px solid rgba(125, 170, 255, .18);
   padding: .5rem 1.1rem; border-radius: 99px; backdrop-filter: blur(8px);
   transition: opacity .5s; pointer-events: none; max-width: min(80vw, 380px);
 }
@@ -2235,23 +2235,28 @@ kbd {
 #site-root.du-v3 .du-col--right { margin-left: auto; }
 #site-root.du-v3 .du-col--wide { max-width: 680px; }
 #site-root.du-v3 .du-panel {
+  /* transparent glass: the Milky Way and planets show through the card */
   background:
-    linear-gradient(160deg, rgba(17, 24, 68, .88), rgba(7, 10, 36, .82) 55%, rgba(32, 12, 58, .84));
+    linear-gradient(160deg, rgba(16, 24, 52, .42), rgba(8, 12, 32, .34) 55%, rgba(18, 16, 44, .4));
   border: 1px solid var(--du-line); border-radius: 1.4rem;
   padding: clamp(1.6rem, 4vw, 2.6rem);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(191, 219, 254, .18),
-    0 0 34px rgba(99, 102, 241, .14), 0 0 70px rgba(217, 70, 239, .07);
+  backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(220, 235, 255, .14);
   transition: transform .45s ease, border-color .45s ease, box-shadow .45s ease;
 }
 #site-root.du-v3 .du-panel:hover {
-  transform: translateY(-4px); border-color: rgba(125, 211, 252, .55);
-  box-shadow: 0 36px 90px rgba(0, 0, 0, .55), 0 0 44px rgba(56, 130, 246, .22);
+  transform: translateY(-3px); border-color: rgba(178, 215, 250, .42);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(220, 235, 255, .18);
+}
+#site-root.du-v3 .du-panel h2, #site-root.du-v3 .du-panel h3,
+#site-root.du-v3 .du-panel h4 { text-shadow: 0 2px 18px rgba(1, 3, 12, .85); }
+#site-root.du-v3 .du-panel p, #site-root.du-v3 .du-panel li {
+  text-shadow: 0 1px 12px rgba(1, 3, 12, .9);
 }
 #site-root.du-v3 .du-eyebrow {
   letter-spacing: .34em; text-transform: uppercase; font-size: .7rem; font-weight: 700;
   margin: 0 0 1.1rem;
-  background: linear-gradient(92deg, var(--du-teal), var(--du-blue) 45%, var(--du-magenta));
+  background: linear-gradient(92deg, #b9d9f2, var(--du-blue) 55%, #cbbfe8);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 #site-root.du-v3 h2, #site-root.du-v3 h3 { color: #fff; line-height: 1.06; margin: 0 0 1.2rem; font-weight: 800; }
@@ -2259,7 +2264,7 @@ kbd {
 #site-root.du-v3 h3 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); word-break: break-word; }
 #site-root.du-v3 h2 em, #site-root.du-v3 h3 em {
   font-style: normal;
-  background: linear-gradient(92deg, var(--du-teal), var(--du-blue) 32%, var(--du-violet) 62%, var(--du-magenta) 88%, var(--du-amber));
+  background: linear-gradient(92deg, #d7e9fa, #9fc8ee 45%, #c3b6e6);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 #site-root.du-v3 .du-panel p { color: var(--du-soft); line-height: 1.75; margin: 0 0 1.1rem; font-size: 1rem; }
@@ -2270,23 +2275,23 @@ kbd {
 #site-root.du-v3 .du-planet-dot {
   width: .8rem; height: .8rem; border-radius: 50%; flex: none;
   background: radial-gradient(circle at 32% 30%, #fff, var(--planet) 55%, rgba(0,0,0,.35));
-  box-shadow: 0 0 16px var(--planet);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--planet) 60%, transparent);
 }
 #site-root.du-v3 .du-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 1.5rem; }
 #site-root.du-v3 .du-tags span {
   font-size: .78rem; font-weight: 600; color: #dbeafe;
   border: 1px solid var(--du-line); border-radius: 99px; padding: .32rem .8rem;
-  background: rgba(37, 99, 235, .14);
+  background: rgba(90, 140, 210, .12); backdrop-filter: blur(8px);
 }
 #site-root.du-v3 .du-visit { color: var(--du-blue); font-weight: 700; text-decoration: none; }
-#site-root.du-v3 .du-visit:hover { color: #fff; text-shadow: 0 0 16px rgba(56, 189, 248, .9); }
+#site-root.du-v3 .du-visit:hover { color: #fff; text-shadow: 0 1px 10px rgba(1, 3, 12, .9); }
 #site-root.du-v3 .du-archive { display: flex; flex-wrap: wrap; gap: .55rem; }
 #site-root.du-v3 .du-archive a {
   color: #dbeafe; text-decoration: none; font-size: .85rem; font-weight: 600;
   border: 1px solid var(--du-line); border-radius: .7rem; padding: .5rem .85rem;
-  background: rgba(30, 41, 96, .4); transition: all .25s;
+  background: rgba(18, 28, 58, .3); backdrop-filter: blur(8px); transition: all .25s;
 }
-#site-root.du-v3 .du-archive a:hover { border-color: var(--du-blue); box-shadow: 0 0 18px rgba(56, 189, 248, .35); color: #fff; }
+#site-root.du-v3 .du-archive a:hover { border-color: var(--du-blue); box-shadow: 0 8px 22px rgba(8, 24, 64, .4); color: #fff; }
 
 /* arrival hero */
 #site-root.du-v3 .du-arrival {
@@ -2304,17 +2309,17 @@ kbd {
 #site-root.du-v3 .du-hero-title {
   font-size: clamp(3rem, min(10vw, 15.5vh), 7.4rem); font-weight: 800; letter-spacing: .04em;
   line-height: .98; margin: 0 0 1rem; color: #fff;
-  text-shadow: 0 6px 60px rgba(37, 99, 235, .45), 0 2px 18px rgba(2, 4, 15, .9);
+  text-shadow: 0 4px 34px rgba(40, 90, 160, .3), 0 2px 16px rgba(1, 3, 12, .92);
 }
 /* TAHA gradient lives on each letter itself — background-clip:text on
    the parent breaks once GSAP transforms the letter spans, which left
    TAHA invisible. Solid colour fallback first, gradient on top. */
 #site-root.du-v3 .du-hero-title em { font-style: normal; color: #7dd3fc; }
 #site-root.du-v3 .du-hero-title em .du-letter {
-  background: linear-gradient(180deg, #ccfbf1, #38bdf8 38%, #818cf8 68%, #e879f9 96%);
+  background: linear-gradient(180deg, #ffffff, #cfe7fb 42%, #a9c8ef 74%, #c9bde8);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 22px rgba(99, 102, 241, .55));
+  filter: drop-shadow(0 2px 14px rgba(1, 3, 12, .8)) drop-shadow(0 0 10px rgba(140, 180, 235, .28));
 }
 #site-root.du-v3 .du-letter { display: inline-block; }
 #site-root.du-v3 .du-role {
@@ -2329,17 +2334,17 @@ kbd {
   display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
   color: #e0f2fe; text-decoration: none; font: 700 .95rem Inter, sans-serif;
   border: 1px solid rgba(125, 211, 252, .5); border-radius: 99px; padding: .85rem 1.7rem;
-  background: rgba(10, 18, 52, .55); backdrop-filter: blur(10px);
+  background: rgba(12, 20, 46, .38); backdrop-filter: blur(12px);
   transition: all .3s ease; position: relative; overflow: hidden;
 }
 #site-root.du-v3 .du-btn:hover {
   color: #fff; border-color: #7dd3fc; transform: translateY(-2px);
-  box-shadow: 0 14px 38px rgba(37, 99, 235, .45), 0 0 26px rgba(56, 189, 248, .4);
+  box-shadow: 0 12px 30px rgba(10, 30, 80, .45);
 }
 #site-root.du-v3 .du-btn--solid {
   color: #fff; border-color: transparent;
-  background: linear-gradient(92deg, #0d9488, #0284c7 30%, #2563eb 55%, #7c3aed 82%, #c026d3);
-  box-shadow: 0 16px 44px rgba(37, 99, 235, .5), 0 0 30px rgba(217, 70, 239, .28);
+  background: linear-gradient(92deg, #2e6ea8, #3565b8 55%, #5d5aa8);
+  box-shadow: 0 14px 34px rgba(16, 42, 96, .5);
 }
 #site-root.du-v3 .du-availability {
   margin-top: 1.2rem; color: var(--du-soft); font-size: .9rem; letter-spacing: .05em;
@@ -2373,18 +2378,14 @@ kbd {
 }
 #site-root.du-v3 .du-stats div {
   border: 1px solid var(--du-line); border-radius: 1rem; padding: 1rem .6rem; text-align: center;
-  background: rgba(30, 41, 96, .35);
+  background: rgba(18, 28, 58, .3); backdrop-filter: blur(10px);
 }
 #site-root.du-v3 .du-stats b {
   display: block; font-size: 1.7rem; font-weight: 800; color: #fff;
-  background: linear-gradient(92deg, #67e8f9, #a78bfa 55%, #f0abfc);
+  background: linear-gradient(92deg, #e8f3fd, #a9c8ef 60%, #c9bde8);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 14px rgba(168, 85, 247, .55));
 }
-#site-root.du-v3 .du-stats div:nth-child(2) b { background-image: linear-gradient(92deg, #f0abfc, #fb7185 60%, #fbbf24); }
-#site-root.du-v3 .du-stats div:nth-child(3) b { background-image: linear-gradient(92deg, #6ee7b7, #22d3ee 60%, #818cf8); }
-#site-root.du-v3 .du-stats div:nth-child(4) b { background-image: linear-gradient(92deg, #fde68a, #f472b6 60%, #a78bfa); }
 #site-root.du-v3 .du-stats span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--du-soft); }
 #site-root.du-v3 .du-holo-label {
   letter-spacing: .24em; text-transform: uppercase; font-size: .68rem; font-weight: 700;
@@ -2398,10 +2399,11 @@ kbd {
   border: 1px solid color-mix(in srgb, var(--c2) 55%, transparent);
   border-radius: 1.15rem; padding: 0;
   background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c2) 38%, transparent), transparent 60%),
-    radial-gradient(90% 70% at 85% 90%, color-mix(in srgb, var(--c1) 26%, transparent), transparent 65%),
-    linear-gradient(165deg, #0b0f33, var(--c3) 130%);
-  box-shadow: inset 0 0 34px color-mix(in srgb, var(--c2) 30%, transparent);
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 85% 90%, color-mix(in srgb, var(--c1) 14%, transparent), transparent 65%),
+    linear-gradient(165deg, rgba(10, 16, 40, .5), color-mix(in srgb, var(--c3) 55%, transparent) 130%);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--c2) 16%, transparent);
   animation: duRealmFloat 5.2s ease-in-out infinite alternate;
   animation-delay: calc(var(--i) * -0.85s);
   transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
@@ -2412,8 +2414,9 @@ kbd {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #fff 0%, var(--c1) 26%, var(--c2) 62%, var(--c3) 105%);
-  box-shadow: 0 0 34px var(--c2), 0 0 70px color-mix(in srgb, var(--c2) 55%, transparent),
-    inset -12px -14px 28px rgba(0, 0, 0, .45);
+  filter: saturate(.68) brightness(.96);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c2) 55%, transparent),
+    inset -14px -16px 30px rgba(0, 0, 0, .55);
   transition: transform .45s ease;
 }
 #site-root.du-v3 .du-realm-orb::before {
@@ -2423,8 +2426,9 @@ kbd {
   box-shadow: 0 0 18px var(--c2); opacity: .85;
 }
 #site-root.du-v3 .du-realm-orb::after {
-  content: "✦"; position: absolute; right: -16%; top: -20%;
-  color: #fff; font-size: .95rem; text-shadow: 0 0 12px var(--c1), 0 0 24px var(--c2);
+  /* terminator shade so the orb reads as a lit sphere, not glitter */
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at 72% 78%, rgba(0, 0, 0, .5), transparent 58%);
 }
 #site-root.du-v3 .du-realm--crystal .du-realm-orb {
   border-radius: 0; width: 44%; aspect-ratio: 1 / 1.7;
@@ -2463,15 +2467,14 @@ kbd {
 #site-root.du-v3 .du-realm:hover, #site-root.du-v3 .du-realm:focus-visible,
 #site-root.du-v3 .du-realm.active {
   border-color: var(--c1);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, .55), 0 0 30px var(--c2),
-    0 0 58px color-mix(in srgb, var(--c2) 60%, transparent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .5), 0 0 20px color-mix(in srgb, var(--c2) 45%, transparent);
 }
 #site-root.du-v3 .du-realm:hover .du-realm-orb, #site-root.du-v3 .du-realm.active .du-realm-orb {
   transform: translate(-50%, -54%) scale(1.1);
 }
 #site-root.du-v3 .du-realm-readout {
   margin: .95rem 0 0 !important; min-height: 3.2em; font-size: .94rem !important;
-  color: #f5d0fe !important; text-shadow: 0 0 18px rgba(217, 70, 239, .45);
+  color: #e6e2f5 !important; text-shadow: 0 1px 12px rgba(1, 3, 12, .9);
 }
 
 /* skills */
@@ -2486,11 +2489,11 @@ kbd {
 #site-root.du-v3 .du-chip {
   cursor: pointer; color: #dbeafe; font: 600 .82rem Inter, sans-serif;
   border: 1px solid var(--du-line); border-radius: 99px; padding: .42rem .85rem;
-  background: rgba(30, 41, 96, .42); transition: all .25s;
+  background: rgba(18, 28, 58, .3); backdrop-filter: blur(8px); transition: all .25s;
 }
 #site-root.du-v3 .du-chip:hover, #site-root.du-v3 .du-chip:focus-visible {
   color: #fff; border-color: #7dd3fc; transform: translateY(-2px);
-  box-shadow: 0 0 20px rgba(56, 189, 248, .5);
+  box-shadow: 0 8px 22px rgba(8, 24, 64, .4);
 }
 
 /* timeline + portal + footer */
@@ -2498,16 +2501,16 @@ kbd {
 #site-root.du-v3 .du-timeline::before {
   content: ""; position: absolute; left: .34rem; top: .4rem; bottom: .4rem; width: 2px;
   background: linear-gradient(180deg, var(--du-blue), var(--du-violet));
-  box-shadow: 0 0 16px rgba(99, 102, 241, .8); border-radius: 99px;
+  box-shadow: 0 0 8px rgba(120, 150, 220, .45); border-radius: 99px;
 }
 #site-root.du-v3 .du-timeline article { position: relative; margin-bottom: 2rem; }
 #site-root.du-v3 .du-timeline article::before {
   content: ""; position: absolute; left: -1.6rem; top: .35rem; width: .72rem; height: .72rem;
   border-radius: 50%; background: var(--du-blue);
-  box-shadow: 0 0 18px rgba(56, 189, 248, .95); border: 2px solid #dbeafe;
+  box-shadow: 0 0 9px rgba(142, 201, 245, .65); border: 2px solid #dbeafe;
 }
 #site-root.du-v3 .du-timeline article:nth-child(2)::before {
-  background: #e879f9; box-shadow: 0 0 18px rgba(232, 121, 249, .95);
+  background: #c49bd8; box-shadow: 0 0 9px rgba(196, 155, 216, .6);
 }
 #site-root.du-v3 .du-when {
   letter-spacing: .24em; text-transform: uppercase; font-size: .72rem; font-weight: 700;
@@ -2522,7 +2525,7 @@ kbd {
 #site-root.du-v3 .du-contact { justify-content: center; text-align: center; }
 #site-root.du-v3 .du-portal-panel {
   max-width: 720px;
-  background: linear-gradient(160deg, rgba(13, 20, 54, .66), rgba(24, 10, 50, .6));
+  background: linear-gradient(160deg, rgba(14, 22, 50, .34), rgba(20, 16, 46, .3));
 }
 #site-root.du-v3 .du-portal-panel .du-btn-row { justify-content: center; margin-top: 1.6rem; }
 #site-root.du-v3 .du-footer {
@@ -2543,7 +2546,7 @@ kbd {
 #site-root.du-v3 .du-lightbox img {
   max-width: min(88vw, 480px); max-height: 66vh; border-radius: 1.2rem; display: block; margin: 0 auto;
   border: 1px solid rgba(125, 211, 252, .6);
-  box-shadow: 0 40px 100px rgba(0, 0, 0, .7), 0 0 60px rgba(56, 130, 246, .45);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .7);
 }
 #site-root.du-v3 .du-lightbox figcaption { margin-top: 1rem; color: var(--du-soft); display: flex; flex-direction: column; gap: .2rem; }
 #site-root.du-v3 .du-lightbox figcaption b { color: #fff; font-size: 1.15rem; }
@@ -2553,7 +2556,7 @@ kbd {
   border: 1px solid var(--du-line); border-radius: 99px; padding: .65rem 1.3rem;
   background: rgba(10, 18, 52, .7); transition: all .25s;
 }
-#site-root.du-v3 .du-lightbox-btns button:hover { color: #fff; border-color: #7dd3fc; box-shadow: 0 0 22px rgba(56, 189, 248, .5); }
+#site-root.du-v3 .du-lightbox-btns button:hover { color: #fff; border-color: #7dd3fc; box-shadow: 0 8px 22px rgba(8, 24, 64, .4); }
 
 /* reveals fallback */
 #site-root.du-v3 .reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .55s ease; }
