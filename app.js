@@ -1510,8 +1510,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       ? `
       <div class="cw-loader" id="cw-loader" aria-hidden="true">
         <div class="cw-loader-mark">H<em>T</em></div>
-        <div class="cw-loader-line"><span></span></div>
-        <p>Entering the workspace</p>
+        <div class="cw-loader-line"><span id="cw-loader-bar"></span></div>
+        <p id="cw-loader-text">Entering the workspace</p>
       </div>
       <div class="cw-progress" aria-hidden="true"><span id="cw-progress-bar"></span></div>
       <div class="cw-cursor-glow" id="cw-cursor-glow" aria-hidden="true"></div>
@@ -1520,7 +1520,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           .map(([id, label], i) => `<button type="button" data-scroll="${id}" data-cw-dot="${id}" aria-label="${label}"><span>${String(i + 1).padStart(2, "0")}</span><i></i></button>`)
           .join("")}
       </nav>
-      <div class="cw-toast" id="cw-toast" role="status" aria-live="polite"></div>`
+      <div class="cw-toast" id="cw-toast" role="status" aria-live="polite"></div>
+      <div class="cw-frame-tip" id="cw-frame-tip" aria-hidden="true"></div>`
       : "";
     byId("site-root").innerHTML = `
     <div class="cw-shell">
@@ -1728,12 +1729,38 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         try {
           await navigator.clipboard.writeText(PROFILE.email);
           copy.textContent = "Email copied ✓";
+          if (cwV2) cwEmailBurst(copy);
         } catch (_) {
           copy.textContent = PROFILE.email;
         }
         setTimeout(() => (copy.textContent = "Copy my email"), 2600);
       }
     });
+  }
+
+  /* v2: a small burst of golden dust when the email is copied */
+  function cwEmailBurst(anchor) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = anchor.getBoundingClientRect();
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement("span");
+      s.className = "cw-burst-dot";
+      s.style.left = r.left + r.width / 2 + "px";
+      s.style.top = r.top + r.height / 2 + "px";
+      document.body.appendChild(s);
+      const a = (i / 22) * Math.PI * 2 + Math.random() * 0.5;
+      const d = 46 + Math.random() * 84;
+      s.animate(
+        [
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+          {
+            transform: `translate(${Math.cos(a) * d - 3}px, ${Math.sin(a) * d - 34}px) scale(0.15)`,
+            opacity: 0,
+          },
+        ],
+        { duration: 780 + Math.random() * 420, easing: "cubic-bezier(.17,.84,.44,1)" }
+      ).onfinish = () => s.remove();
+    }
   }
 
   function cwHideLoader() {
@@ -1785,6 +1812,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       };
       addEventListener("scroll", onScroll, { passive: true });
       window.__cwRefreshChrome = onScroll;
+      addEventListener("keydown", (e) => {
+        if (currentMode !== "site" || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+        const idx = ["1", "2", "3", "4", "5", "6"].indexOf(e.key);
+        if (idx >= 0) gotoSite(dotSections[idx]);
+      });
       onScroll();
       if (window.gsap && !reduced) {
         window.gsap.fromTo(".cw-letter",
@@ -1899,6 +1932,16 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.06;
+    const cwLoadManager=cwV2?new THREE.LoadingManager():null;
+    if(cwLoadManager){
+      cwLoadManager.onProgress=(url,loaded,total)=>{
+        const pct=total?Math.round(loaded/total*100):100;
+        const bar=byId('cw-loader-bar'),txt=byId('cw-loader-text');
+        if(bar){bar.style.animation='none';bar.style.width=pct+'%';}
+        if(txt)txt.textContent='Entering the workspace · '+pct+'%';
+      };
+      cwLoadManager.onLoad=()=>setTimeout(cwHideLoader,650);
+    }
     const scene=new THREE.Scene();
     scene.background=new THREE.Color(0xf6f1e8);
     scene.fog=new THREE.Fog(0xf6f1e8,26,60);
@@ -1980,7 +2023,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     /* framed print + small shelf with books on the back wall */
     const frame=box(3.3,3.9,.14,oakDark,5.6,7.7,-4.45);room.add(frame);
     const matBoard=box(2.95,3.55,.05,whiteMat,5.6,7.7,-4.36);room.add(matBoard);
-    const portraitTex=new THREE.TextureLoader().load(PROFILE.logo);
+    const portraitTex=new THREE.TextureLoader(cwLoadManager||undefined).load(PROFILE.logo);
     portraitTex.colorSpace=THREE.SRGBColorSpace;
     const portrait=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),
       new THREE.MeshBasicMaterial({map:portraitTex}));
@@ -2228,7 +2271,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       return g;
     }
     const deskPlant=plant(4.55,3.21,-1.9,.95);desk.add(deskPlant);
-    const floorPlant=plant(-9.3,0,3.9,1.75);room.add(floorPlant);
+    const floorPlant=plant(cwV2?-8.55:-9.3,0,cwV2?4.9:3.9,1.75);room.add(floorPlant);
 
     const lamp=new THREE.Group();lamp.position.set(-4.7,3.21,-2);desk.add(lamp);
     const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.14,26),graphite);
@@ -2278,12 +2321,30 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const hourHand=hand(.55,.09,graphite),minuteHand=hand(.82,.06,graphite);
     const secondHand=hand(.9,.03,new THREE.MeshBasicMaterial({color:0xc0563a}));
 
-    const steamMat=new THREE.MeshBasicMaterial({color:cwV2?0xfff6e8:0xffffff,transparent:true,opacity:0,depthWrite:false});
+    const steamMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});
     const steam=[];
-    for(let i=0;i<(cwV2?9:7);i++){
-      const puff=new THREE.Mesh(new THREE.SphereGeometry(cwV2?.065:.11,12,10),steamMat);
-      puff.position.set(-1.9,3.95+i*.17,1.05);
-      puff.userData.phase=i*(cwV2?.45:.9);desk.add(puff);steam.push(puff);
+    if(cwV2){
+      /* soft radial-gradient sprites: a wispy column, not bubbles */
+      const sc=document.createElement('canvas');sc.width=sc.height=128;
+      const sg=sc.getContext('2d');
+      const sgrad=sg.createRadialGradient(64,64,2,64,64,62);
+      sgrad.addColorStop(0,'rgba(255,246,232,.85)');
+      sgrad.addColorStop(.45,'rgba(255,246,232,.32)');
+      sgrad.addColorStop(1,'rgba(255,246,232,0)');
+      sg.fillStyle=sgrad;sg.fillRect(0,0,128,128);
+      const steamTex=new THREE.CanvasTexture(sc);
+      for(let i=0;i<11;i++){
+        const puff=new THREE.Sprite(new THREE.SpriteMaterial({
+          map:steamTex,transparent:true,opacity:0,depthWrite:false}));
+        puff.position.set(-1.9,3.98,1.05);
+        puff.userData.phase=i/11;desk.add(puff);steam.push(puff);
+      }
+    }else{
+      for(let i=0;i<7;i++){
+        const puff=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),steamMat);
+        puff.position.set(-1.9,3.95+i*.17,1.05);
+        puff.userData.phase=i*.9;desk.add(puff);steam.push(puff);
+      }
     }
     const lampLight=new THREE.PointLight(0xffc98a,0,17,1.7);
     lampLight.position.set(-3.3,6.6,-2);lampLight.castShadow=true;
@@ -2327,12 +2388,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       cwFloorSheen.position.set(.5,.09,1.6);
       room.add(cwFloorSheen);
       lamp.traverse(o=>{o.userData.isLamp=true;});
-      cwSunDisc=new THREE.Mesh(new THREE.CircleGeometry(.72,40),
-        new THREE.MeshBasicMaterial({color:0xffdf9e,transparent:true,opacity:0}));
-      cwSunDisc.position.set(-1.7,2.75,.025);windowGroup.add(cwSunDisc);
-      cwSunGlow=new THREE.Mesh(new THREE.CircleGeometry(1.35,40),
-        new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,depthWrite:false}));
-      cwSunGlow.position.set(-1.7,2.75,.015);windowGroup.add(cwSunGlow);
+      cwSunDisc=new THREE.Mesh(new THREE.CircleGeometry(.52,40),
+        new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0}));
+      cwSunDisc.position.set(-.82,2.45,.045);windowGroup.add(cwSunDisc);
+      cwSunGlow=new THREE.Mesh(new THREE.CircleGeometry(1.1,40),
+        new THREE.MeshBasicMaterial({color:0xffbe78,transparent:true,opacity:0,depthWrite:false}));
+      cwSunGlow.position.set(-.82,2.45,.035);windowGroup.add(cwSunGlow);
       cwGalleryLight=new THREE.PointLight(0xffc98a,20,24,1.7);
       cwGalleryLight.position.set(0,8.6,2.2);room.add(cwGalleryLight);
       /* calmer day shadows: plants stop throwing giant silhouettes */
@@ -2344,7 +2405,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     /* ---- gallery wall: framed posters of Hussien's projects ---- */
     const FRAME_ITEMS=cwFrameItems();
     function framePhotoTexture(item,w,h){
-      const tex=new THREE.TextureLoader().load(item.photo,loaded=>{
+      const tex=new THREE.TextureLoader(cwLoadManager||undefined).load(item.photo,loaded=>{
         const img=loaded.image;
         if(img&&img.width&&img.height){
           const frameAspect=w/h,imageAspect=img.width/img.height;
@@ -2395,9 +2456,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     function hangArt(index,x,y,z,rotY,w=2.05,h=2.65){
       if(cwV2){ /* photos are the hero backdrop: a touch larger and proud of the wall */
         if(rotY===0)z+=.07;else x-=.07;
+        if(y>9)y-=.6; /* top row fully in frame under the nav */
       }
       const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;
-      if(cwV2)g.scale.setScalar(1.14);
+      if(cwV2)g.scale.setScalar(1.1);
       const fr=box(w+.24,h+.24,.13,oakDark,0,0,0);g.add(fr);
       const mat=box(w+.06,h+.06,.05,whiteMat,0,0,.05);g.add(mat);
       const item=FRAME_ITEMS[index];
@@ -2406,15 +2468,17 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         new THREE.MeshBasicMaterial({map:tex}));
       art.position.z=.09;g.add(art);
       if(cwV2){
-        const halo=new THREE.Mesh(new THREE.PlaneGeometry(w+.85,h+.85),
-          new THREE.MeshBasicMaterial({color:0xe0aa6e,transparent:true,opacity:.13,
+        const halo=new THREE.Mesh(new THREE.PlaneGeometry(w+.55,h+.55),
+          new THREE.MeshBasicMaterial({color:0xe0aa6e,transparent:true,opacity:.07,
             blending:THREE.AdditiveBlending,depthWrite:false}));
         halo.position.z=-.04;g.add(halo);
       }
       const spotBar=box(w*.7,.07,.07,
         cwV2?graphite.clone():graphite,0,h/2+.32,.3);g.add(spotBar);
       g.userData={index,title:FRAME_ITEMS[index].title,meta:FRAME_ITEMS[index].meta+' · Hussein Taha',
-        spotBar:spotBar,artMesh:art,baseRotY:rotY,baseScale:cwV2?1.14:1,
+        photo:FRAME_ITEMS[index].photo||null,
+        photoNo:FRAME_ITEMS[index].photo?Number(FRAME_ITEMS[index].photo.match(/photo-(\d+)/)[1]):0,
+        spotBar:spotBar,artMesh:art,baseRotY:rotY,baseScale:cwV2?1.1:1,
         camPos:new THREE.Vector3(),lookPos:new THREE.Vector3(x,y,z)};
       const dir=new THREE.Vector3(Math.sin(rotY),0,Math.cos(rotY));
       const dist=innerWidth<820?8.6:5.4;
@@ -2443,9 +2507,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     hangArt(3,12.35,5.1,5.9,-Math.PI/2,1.95,2.5);
     /* click a frame -> camera glides to it */
     let focusedArt=null,focusBlend=0;
-    const portraitFocus=cwV2?{userData:{index:FRAME_ITEMS.length,portrait:true,
-      title:'Hussein Taha',meta:'Full Stack Developer · Cairo, Egypt · Hussein Taha',
+    const portraitFocus=cwV2?{userData:{index:FRAME_ITEMS.length,portrait:true,photoNo:10,
+      title:'Hussein Taha',meta:'Beach portrait',
       camPos:new THREE.Vector3(5.6,7.9,1.4),lookPos:new THREE.Vector3(5.6,7.7,-4.4)}}:null;
+    /* one photo sequence: the nine wall photos, then the portrait */
+    const cwPhotoGallery=cwV2?artFrames.filter(g=>g.userData.photo)
+      .sort((a,b)=>a.userData.photoNo-b.userData.photoNo).concat(portraitFocus?[portraitFocus]:[]):[];
     if(portraitFocus){
       portrait.userData.artGroup=portraitFocus;
       frame.userData.artGroup=portraitFocus;
@@ -2457,20 +2524,32 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     function focusArt(g){
       focusedArt=g;
       byId('cw-art-title').textContent=g.userData.title;
-      byId('cw-art-meta').textContent=g.userData.portrait
-        ?g.userData.meta+' · ← → to browse · Esc to return'
-        :g.userData.meta+' · '+(g.userData.index+1)+' / '+FRAME_ITEMS.length+
-        (cwV2?' · ← → to browse · Esc to return':'');
+      if(cwV2&&(g.userData.photo||g.userData.portrait)){
+        byId('cw-art-meta').textContent=
+          (g.userData.portrait?'Beach portrait':'Photo '+g.userData.photoNo+' of 9')+
+          ' · '+(cwPhotoGallery.indexOf(g)+1)+' / '+cwPhotoGallery.length+
+          ' · ← → to browse · Esc to return';
+      }else{
+        byId('cw-art-meta').textContent=g.userData.meta+' · '+(g.userData.index+1)+' / '+FRAME_ITEMS.length+
+          (cwV2?' · ← → to browse · Esc to return':'');
+      }
       captionEl.classList.add('show');
       byId('cw-art-hint').style.opacity=0;
+      const tip=byId('cw-frame-tip');if(tip)tip.classList.remove('show');
     }
     function unfocusArt(){
       focusedArt=null;captionEl.classList.remove('show');
     }
     function stepArt(dir){
       if(!focusedArt)return;
-      const next=artFrames.find(g=>g.userData.index===(focusedArt.userData.index+dir+FRAME_ITEMS.length)%FRAME_ITEMS.length);
-      focusArt(next);
+      if(cwV2&&(focusedArt.userData.photo||focusedArt.userData.portrait)){
+        const at=cwPhotoGallery.indexOf(focusedArt);
+        focusArt(cwPhotoGallery[(at+dir+cwPhotoGallery.length)%cwPhotoGallery.length]);
+        return;
+      }
+      const pool=cwV2?artFrames.filter(g=>!g.userData.photo):artFrames;
+      const at=pool.indexOf(focusedArt);
+      focusArt(pool[(at+dir+pool.length)%pool.length]);
     }
     byId('cw-art-close').addEventListener('click',unfocusArt);
     byId('cw-art-prev').addEventListener('click',()=>stepArt(-1));
@@ -2519,6 +2598,17 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       raycaster.setFromCamera(pointer,camera);
       const hits=raycaster.intersectObjects(cwClickTargets,true);
       hoveredFrame=hits.length&&artFrames.includes(hits[0].object.userData.artGroup)?hits[0].object.userData.artGroup:null;
+      if(cwV2){
+        const tip=byId('cw-frame-tip');
+        const g=hits.length?hits[0].object.userData.artGroup:null;
+        if(tip&&g&&g.userData){
+          tip.textContent=g.userData.portrait?'Hussein Taha · Beach portrait'
+            :g.userData.photo?'Hussein Taha · Photo '+g.userData.photoNo+' of 9'
+            :g.userData.title;
+          tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';
+          tip.classList.add('show');
+        }else if(tip)tip.classList.remove('show');
+      }
       let cursor=hits.length?'pointer':'';
       if(cwV2&&!cursor&&raycaster.intersectObjects([lamp],true).length)cursor='pointer';
       const rootEl=byId('site-root');if(rootEl)rootEl.style.cursor=cursor;
@@ -2535,7 +2625,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         return Math.min(1,Math.max(0,(top+el.offsetHeight*frac-innerHeight*.5)/max));
       };
       keyframes=(cwV2?[
-       {p:0,cam:[8.6,5.4,15.6],look:[-1.1,4.8,-.8]},
+       {p:0,cam:[8.9,5.8,17.2],look:[-1.2,5.15,-.8]},
        {p:at('cw-about',.45),cam:[1.6,6.3,11.2],look:[4.6,7.2,-4.2]},
        {p:at('cw-projects',.08),cam:[3.1,5.5,7.9],look:[.4,5.9,-1.7]},
        {p:at('cw-projects',.75),cam:[-1.1,5.7,7.4],look:[-3.8,4.7,-.7]},
@@ -2571,7 +2661,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     let nightTarget=cwState.night?1:0,nightMix=nightTarget;
     const dayState=cwV2
       ?{bg:new THREE.Color(0xf3ead9),wall:new THREE.Color(0xece0cb),
-        side:new THREE.Color(0xe6d8c2),pane:new THREE.Color(0xf7e3bd),
+        side:new THREE.Color(0xe6d8c2),pane:new THREE.Color(0xf0d6a8),
         sun:1.85,sunColor:new THREE.Color(0xffe2b8),hemi:.68,fill:.32,exposure:.98}
       :{bg:new THREE.Color(0xf6f1e8),wall:new THREE.Color(0xf1e9db),
         side:new THREE.Color(0xece2d2),pane:new THREE.Color(0xfff3da),
@@ -2596,15 +2686,15 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       bulbMat.opacity=m;stringLight.intensity=m*26;
       lampLight.intensity=m*95;bulbGlow.material.opacity=m*.55;
       screenGlow.intensity=m*30;
-      steamMat.opacity=cwV2?(.05+.09*m):m*.32;
+      steamMat.opacity=m*.32;
       lightPatch.material.opacity=.16*(1-m)+.05*m;
       lightPatch.material.color.setHex(m>.5?0xa9c3e8:0xffedc9);
       if(cwV2){
         lampLight.intensity=m*95*lampMix;
         bulbGlow.material.opacity=m*.55*lampMix;
-        if(cwSunShaft)cwSunShaft.material.opacity=(1-m)*.07;
-        if(cwSunDisc)cwSunDisc.material.opacity=(1-m)*.95;
-        if(cwSunGlow)cwSunGlow.material.opacity=(1-m)*.22;
+        if(cwSunShaft)cwSunShaft.material.opacity=(1-m)*.04;
+        if(cwSunDisc)cwSunDisc.material.opacity=(1-m);
+        if(cwSunGlow)cwSunGlow.material.opacity=(1-m)*.4;
         lightPatch.material.opacity=.09*(1-m)+.05*m;
         if(cwGalleryLight)cwGalleryLight.intensity=7+15*m;
         if(cwFloorSheen)cwFloorSheen.material.opacity=.04+.09*m*lampMix;
@@ -2618,8 +2708,22 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     }
     applyTheme(nightMix);
 
+    /* adaptive quality: step pixel ratio down if frames run long */
+    let cwQualityStep=0,cwFrameAcc=0,cwFrameCount=0,cwLastFrameAt=performance.now();
+    function cwAdaptQuality(){
+      const nowMs=performance.now();
+      cwFrameAcc+=nowMs-cwLastFrameAt;cwLastFrameAt=nowMs;cwFrameCount++;
+      if(cwFrameCount<140)return;
+      const avg=cwFrameAcc/cwFrameCount;
+      cwFrameAcc=0;cwFrameCount=0;
+      if(avg>24&&cwQualityStep<2){
+        cwQualityStep++;
+        renderer.setPixelRatio(Math.min(devicePixelRatio,[1.8,1.35,1.1][cwQualityStep]));
+        if(cwDust)cwDust.geometry.setDrawRange(0,Math.floor(cwDustBase.length*(cwQualityStep===1?.65:.4)));
+      }
+    }
     const smoothstep=t=>t*t*(3-2*t);
-    let smoothProgress=0,currentProject=-2;
+    let smoothProgress=0,currentProject=-2,cwHeroSince=null;
     const clock=new THREE.Clock();
 
     function animate(){
@@ -2667,9 +2771,13 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const projectFloat=cwState.projectFloat;
       const inProjects=cwState.activeProjects.size>0;
       let wanted=inProjects?Math.round(projectFloat):-1;
-      if(cwV2&&wanted<0&&p<.06&&!reducedMotion){
-        const cycle=Math.floor(t/4.2)%(cwProjects.length+1);
-        wanted=cycle===0?-1:cycle-1;
+      if(cwV2){
+        if(p<.02){ /* back at the hero: home screen first, cycle later */
+          if(cwHeroSince===null)cwHeroSince=t;
+          const heroFor=t-cwHeroSince;
+          wanted=(!reducedMotion&&heroFor>8)
+            ?(Math.floor((heroFor-8)/4.2)%(cwProjects.length+1))-1:-1;
+        }else cwHeroSince=null;
       }
       if(wanted!==currentProject){
         currentProject=wanted;
@@ -2691,13 +2799,16 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       minuteHand.rotation.z=-(now.getMinutes()+now.getSeconds()/60)/60*Math.PI*2;
       hourHand.rotation.z=-((now.getHours()%12)+now.getMinutes()/60)/12*Math.PI*2;
       steam.forEach(puff=>{
-        const cycle=((t*.24+puff.userData.phase)%1.6)/1.6;
         if(cwV2){
-          puff.position.y=3.95+cycle*1.05;
-          puff.position.x=-1.84+Math.sin(t*1.1+puff.userData.phase)*.05;
-          const s=.5+cycle*.95;
-          puff.scale.set(s*.62,s*1.55,s*.62);
+          const cycle=(t*.13+puff.userData.phase)%1;
+          puff.position.y=3.98+cycle*1.45;
+          puff.position.x=-1.9+Math.sin(cycle*5.2+puff.userData.phase*9)*.13*cycle;
+          puff.position.z=1.05+Math.cos(cycle*4.1+puff.userData.phase*7)*.05*cycle;
+          puff.scale.set(.34+cycle*.85,.55+cycle*1.25,1);
+          puff.material.rotation=Math.sin(t*.5+puff.userData.phase*6)*.35;
+          puff.material.opacity=(reducedMotion?.05:.30)*Math.sin(Math.PI*cycle)*(.45+.55*nightMix);
         }else{
+          const cycle=((t*.24+puff.userData.phase)%1.6)/1.6;
           puff.position.y=3.95+cycle*1.25;
           puff.position.x=-1.9+Math.sin(t*1.3+puff.userData.phase)*.09;
           puff.scale.setScalar(.6+cycle*1.5);
@@ -2729,10 +2840,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
             const tilt=g===hoveredFrame&&!focusedArt?mouse.x*.05:0;
             g.rotation.y=(Number.isFinite(g.userData.baseRotY)?g.userData.baseRotY:0)+tilt;
             if(g.userData.spotBar&&g.userData.spotBar.material.emissive){
-              g.userData.spotBar.material.emissive.setHex(
-                g===hoveredFrame&&!focusedArt?0xe0aa6e:0x000000);
+              const sweep=Math.max(0,Math.sin(t*.55-g.userData.index*.55));
+              g.userData.spotBar.material.emissive.setHex(0xe0aa6e);
               g.userData.spotBar.material.emissiveIntensity=
-                g===hoveredFrame&&!focusedArt?.9:.3;
+                g===hoveredFrame&&!focusedArt?.95:.16+sweep*sweep*.38;
             }
             if(g.userData.artMesh){
               const b=g===hoveredFrame&&!focusedArt?1.16:1.06;
@@ -2741,8 +2852,12 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           });
         }
         if(t-laptopTypedAt>.12){laptopTypedAt=t;drawLaptopCode(t);}
+        if(cwGalleryLight&&!reducedMotion){
+          cwGalleryLight.position.x=Math.sin(t*.32)*4.6;
+        }
       }
       renderer.render(scene,camera);
+      if(cwV2)cwAdaptQuality();
     }
 
     animate();
@@ -2873,7 +2988,13 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
   /* ============================================================
      MODE + THEME
      ============================================================ */
+  const cwModeScroll = { site: 0, ide: 0, docs: 0 };
+  if (cwV2) window.__cwModeScroll = cwModeScroll;
+
   function setMode(mode) {
+    if (cwV2 && currentMode !== mode) {
+      cwModeScroll[currentMode] = window.pageYOffset || 0;
+    }
     currentMode = mode;
     store.set("htp.mode", mode);
     const roots = { site: byId("site-root"), ide: byId("ide-root"), docs: byId("docs-root") };
@@ -2891,6 +3012,18 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
 
+    if (cwV2) {
+      const restoreY = cwModeScroll[mode] || 0;
+      requestAnimationFrame(() => {
+        const el = document.documentElement;
+        const prev = el.style.scrollBehavior;
+        el.style.scrollBehavior = "auto";
+        window.scrollTo(0, restoreY);
+        el.style.scrollBehavior = prev;
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        if (typeof window.__cwRefreshChrome === "function") window.__cwRefreshChrome();
+      });
+    }
     if (mode === "site") {
       initCreativeWorkspace();
       if (window.ScrollTrigger) {
