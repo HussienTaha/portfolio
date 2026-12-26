@@ -3046,7 +3046,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       <div class="du-tip" id="du-tip" aria-hidden="true"></div>
 
       <nav class="du-nav" aria-label="Main navigation">
-        <a class="du-brand" data-scroll="home" href="#"><span class="du-brand-mark">HT</span> Hussein <b>Taha</b><span class="du-badge">v3 preview</span></a>
+        <a class="du-brand" data-scroll="home" href="#"><span class="du-brand-mark">HT</span> Hussein <b>Taha</b></a>
         <div class="du-links">
           <a data-scroll="about" href="#">About</a>
           <a data-scroll="projects" href="#">Projects</a>

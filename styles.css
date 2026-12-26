@@ -2177,10 +2177,6 @@ kbd {
   background: linear-gradient(135deg, #2563eb, #7c3aed);
   box-shadow: 0 6px 18px rgba(10, 30, 80, .45);
 }
-#site-root.du-v3 .du-badge {
-  font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--du-blue);
-  border: 1px solid var(--du-line); border-radius: 99px; padding: .18rem .55rem;
-}
 #site-root.du-v3 .du-links { display: flex; gap: clamp(.9rem, 3vw, 2.2rem); flex-wrap: wrap; justify-content: flex-end; }
 #site-root.du-v3 .du-links a {
   color: var(--du-soft); text-decoration: none; font-size: .92rem; font-weight: 500;
