@@ -1454,6 +1454,32 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     sceneStarted: false,
     sceneFailed: false,
   };
+  /* Photo-frame preview variants, behind ?frames=add|replace.
+     No parameter = the current wall of project posters, unchanged. */
+  const cwFramesMode = new URLSearchParams(location.search).get("frames");
+  const cwPhotoItems = [1, 2, 3, 4, 5, 6].map((n) => ({
+    title: "Hussein Taha",
+    meta: "Photo " + n + " of 6",
+    photo: "photos/photo-" + n + ".jpg",
+  }));
+  const cwReplaceSlots = [4, 6, 2, 8, 12, 15];
+  function cwFrameItems() {
+    const items = [
+      { title: "Hussein Taha", meta: "Full Stack Developer \u00b7 Cairo, Egypt" },
+      ...REPOS.map((r) => ({
+        title: r.name,
+        meta: (r.language || "Code") + " \u00b7 Updated " + (r.updated || ""),
+      })),
+    ];
+    if (cwFramesMode === "add") items.push(...cwPhotoItems);
+    if (cwFramesMode === "replace")
+      cwReplaceSlots.forEach((slot, i) => (items[slot] = cwPhotoItems[i]));
+    return items;
+  }
+  window.__cwFramePreview = {
+    mode: cwFramesMode || "default",
+    items: cwFrameItems().map((i) => ({ title: i.title, photo: i.photo || null })),
+  };
   const cwProjects = PROJECTS.map((p) => ({
     name: p.name,
     repo: p.repo,
@@ -2140,11 +2166,29 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
 
 
     /* ---- gallery wall: framed posters of Hussien's projects ---- */
-    const FRAME_ITEMS=[
-      {title:'Hussein Taha',meta:'Full Stack Developer \u00b7 Cairo, Egypt'},
-      ...REPOS.map(r=>({title:r.name,
-        meta:(r.language||'Code')+' \u00b7 Updated '+(r.updated||'')}))
-    ];
+    const FRAME_ITEMS=cwFrameItems();
+    if(cwFramesMode==='add'||cwFramesMode==='replace'){
+      const hint=byId('cw-art-hint');
+      if(hint)hint.textContent='\uD83D\uDDBC Click any framed photo or project on the wall to view it';
+    }
+    function framePhotoTexture(item,w,h){
+      const tex=new THREE.TextureLoader().load(item.photo,loaded=>{
+        const img=loaded.image;
+        if(img&&img.width&&img.height){
+          const frameAspect=w/h,imageAspect=img.width/img.height;
+          if(imageAspect>frameAspect){
+            loaded.repeat.set(frameAspect/imageAspect,1);
+            loaded.offset.set((1-loaded.repeat.x)/2,0);
+          }else{
+            loaded.repeat.set(1,imageAspect/frameAspect);
+            loaded.offset.set(0,(1-loaded.repeat.y)/2);
+          }
+          loaded.needsUpdate=true;
+        }
+      });
+      tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+      return tex;
+    }
     function framePosterTexture(item,index){
       const c=document.createElement('canvas');c.width=512;c.height=660;
       const g=c.getContext('2d');
@@ -2180,7 +2224,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;
       const fr=box(w+.24,h+.24,.13,oakDark,0,0,0);g.add(fr);
       const mat=box(w+.06,h+.06,.05,whiteMat,0,0,.05);g.add(mat);
-      const tex=framePosterTexture(FRAME_ITEMS[index],index);
+      const item=FRAME_ITEMS[index];
+      const tex=item.photo?framePhotoTexture(item,w,h):framePosterTexture(item,index);
       const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
         new THREE.MeshBasicMaterial({map:tex}));
       art.position.z=.09;g.add(art);
@@ -2212,6 +2257,16 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     hangArt(10,12.35,5.1,-1.5,-Math.PI/2,1.95,2.5);
     hangArt(11,12.35,5.1,2.2,-Math.PI/2,1.95,2.5);
     hangArt(3,12.35,5.1,5.9,-Math.PI/2,1.95,2.5);
+    if(cwFramesMode==='add'){
+      /* photo frames: a top row on the back wall + two more on the
+         right wall, clear of window, clock, portrait and monitor */
+      hangArt(16,-6.9,11.95,-4.42,0,1.9,2.4);
+      hangArt(17,2.0,12.0,-4.42,0,1.9,2.4);
+      hangArt(18,5.6,11.95,-4.42,0,1.9,2.4);
+      hangArt(19,9.5,11.95,-4.42,0,1.9,2.4);
+      hangArt(20,12.35,8.8,9.6,-Math.PI/2,2.05,2.65);
+      hangArt(21,12.35,5.1,9.6,-Math.PI/2,1.95,2.5);
+    }
 
     /* click a frame -> camera glides to it */
     let focusedArt=null,focusBlend=0;
