@@ -2086,6 +2086,9 @@ kbd {
   --du-soft: rgba(203, 216, 255, .78);
   --du-blue: #38bdf8;
   --du-violet: #8b5cf6;
+  --du-teal: #2dd4bf;
+  --du-magenta: #e879f9;
+  --du-amber: #fbbf24;
   --du-line: rgba(125, 170, 255, .28);
   background: var(--du-bg);
   color: var(--du-ink);
@@ -2096,10 +2099,13 @@ kbd {
 #site-root.du-v3 .du-fallback-bg {
   position: fixed; inset: 0; z-index: 0;
   background:
-    radial-gradient(60rem 34rem at 78% 8%, rgba(56, 130, 246, .28), transparent 60%),
-    radial-gradient(52rem 30rem at 8% 30%, rgba(124, 58, 237, .26), transparent 62%),
-    radial-gradient(70rem 40rem at 50% 92%, rgba(14, 116, 233, .2), transparent 65%),
-    linear-gradient(180deg, #02040f 0%, #05081f 46%, #030612 100%);
+    radial-gradient(60rem 34rem at 78% 8%, rgba(56, 130, 246, .34), transparent 60%),
+    radial-gradient(52rem 30rem at 8% 30%, rgba(124, 58, 237, .32), transparent 62%),
+    radial-gradient(44rem 26rem at 88% 55%, rgba(217, 70, 239, .2), transparent 62%),
+    radial-gradient(46rem 28rem at 12% 72%, rgba(20, 184, 166, .18), transparent 62%),
+    radial-gradient(38rem 22rem at 70% 88%, rgba(249, 115, 22, .13), transparent 62%),
+    radial-gradient(70rem 40rem at 50% 92%, rgba(14, 116, 233, .22), transparent 65%),
+    linear-gradient(180deg, #01020a 0%, #04061c 46%, #02030e 100%);
 }
 #du-stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
 #site-root.du-v3 .du-main { position: relative; z-index: 2; pointer-events: none; }
@@ -2224,11 +2230,13 @@ kbd {
 #site-root.du-v3 .du-col--right { margin-left: auto; }
 #site-root.du-v3 .du-col--wide { max-width: 680px; }
 #site-root.du-v3 .du-panel {
-  background: linear-gradient(160deg, rgba(13, 20, 54, .86), rgba(6, 10, 32, .8));
+  background:
+    linear-gradient(160deg, rgba(17, 24, 68, .88), rgba(7, 10, 36, .82) 55%, rgba(32, 12, 58, .84));
   border: 1px solid var(--du-line); border-radius: 1.4rem;
   padding: clamp(1.6rem, 4vw, 2.6rem);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(191, 219, 254, .16);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(191, 219, 254, .18),
+    0 0 34px rgba(99, 102, 241, .14), 0 0 70px rgba(217, 70, 239, .07);
   transition: transform .45s ease, border-color .45s ease, box-shadow .45s ease;
 }
 #site-root.du-v3 .du-panel:hover {
@@ -2237,14 +2245,16 @@ kbd {
 }
 #site-root.du-v3 .du-eyebrow {
   letter-spacing: .34em; text-transform: uppercase; font-size: .7rem; font-weight: 700;
-  color: var(--du-blue); margin: 0 0 1.1rem;
+  margin: 0 0 1.1rem;
+  background: linear-gradient(92deg, var(--du-teal), var(--du-blue) 45%, var(--du-magenta));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 #site-root.du-v3 h2, #site-root.du-v3 h3 { color: #fff; line-height: 1.06; margin: 0 0 1.2rem; font-weight: 800; }
 #site-root.du-v3 h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
 #site-root.du-v3 h3 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); word-break: break-word; }
 #site-root.du-v3 h2 em, #site-root.du-v3 h3 em {
   font-style: normal;
-  background: linear-gradient(92deg, var(--du-blue), var(--du-violet));
+  background: linear-gradient(92deg, var(--du-teal), var(--du-blue) 32%, var(--du-violet) 62%, var(--du-magenta) 88%, var(--du-amber));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 #site-root.du-v3 .du-panel p { color: var(--du-soft); line-height: 1.75; margin: 0 0 1.1rem; font-size: 1rem; }
@@ -2296,7 +2306,7 @@ kbd {
    TAHA invisible. Solid colour fallback first, gradient on top. */
 #site-root.du-v3 .du-hero-title em { font-style: normal; color: #7dd3fc; }
 #site-root.du-v3 .du-hero-title em .du-letter {
-  background: linear-gradient(180deg, #bae6fd, #38bdf8 45%, #a78bfa 90%);
+  background: linear-gradient(180deg, #ccfbf1, #38bdf8 38%, #818cf8 68%, #e879f9 96%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 0 22px rgba(99, 102, 241, .55));
@@ -2323,8 +2333,8 @@ kbd {
 }
 #site-root.du-v3 .du-btn--solid {
   color: #fff; border-color: transparent;
-  background: linear-gradient(92deg, #0284c7, #2563eb 45%, #7c3aed);
-  box-shadow: 0 16px 44px rgba(37, 99, 235, .5);
+  background: linear-gradient(92deg, #0d9488, #0284c7 30%, #2563eb 55%, #7c3aed 82%, #c026d3);
+  box-shadow: 0 16px 44px rgba(37, 99, 235, .5), 0 0 30px rgba(217, 70, 239, .28);
 }
 #site-root.du-v3 .du-availability {
   margin-top: 1.2rem; color: var(--du-soft); font-size: .9rem; letter-spacing: .05em;
@@ -2375,7 +2385,12 @@ kbd {
   padding: 0; cursor: pointer; background: #0a1030; aspect-ratio: 4 / 5;
   transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
 }
-#site-root.du-v3 .du-holo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.05); }
+#site-root.du-v3 .du-holo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.22) contrast(1.06); transition: transform .5s ease; }
+#site-root.du-v3 .du-holo:hover img { transform: scale(1.09); }
+#site-root.du-v3 .du-credit {
+  font-size: .68rem !important; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(203, 216, 255, .5) !important; margin: .7rem 0 0 !important; text-align: right;
+}
 #site-root.du-v3 .du-holo::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(56, 189, 248, .14), transparent 40%, rgba(76, 29, 149, .34));
@@ -2387,8 +2402,8 @@ kbd {
   background: linear-gradient(0deg, rgba(2, 6, 23, .88), transparent);
 }
 #site-root.du-v3 .du-holo:hover, #site-root.du-v3 .du-holo:focus-visible {
-  transform: translateY(-5px) scale(1.04); border-color: #7dd3fc;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 26px rgba(56, 189, 248, .55);
+  transform: translateY(-5px) scale(1.04); border-color: var(--du-magenta);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 26px rgba(56, 189, 248, .55), 0 0 44px rgba(217, 70, 239, .35);
 }
 
 /* skills */
@@ -2434,7 +2449,10 @@ kbd {
 #site-root.du-v3 .du-timeline ul { margin: .6rem 0 0; padding-left: 1.15rem; color: var(--du-soft); line-height: 1.7; }
 #site-root.du-v3 .du-education { border-top: 1px solid var(--du-line); padding-top: 1.5rem; margin-top: .5rem; }
 #site-root.du-v3 .du-contact { justify-content: center; text-align: center; }
-#site-root.du-v3 .du-portal-panel { max-width: 720px; }
+#site-root.du-v3 .du-portal-panel {
+  max-width: 720px;
+  background: linear-gradient(160deg, rgba(13, 20, 54, .66), rgba(24, 10, 50, .6));
+}
 #site-root.du-v3 .du-portal-panel .du-btn-row { justify-content: center; margin-top: 1.6rem; }
 #site-root.du-v3 .du-footer {
   position: relative; z-index: 2; text-align: center; padding: 2.4rem 1.5rem 3.4rem;
