@@ -1446,13 +1446,13 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
      scene starts lazily the first time Website mode is shown
      and pauses while another mode is active.
      ============================================================ */
-  /* v2 is the approved default (also explicit ?v=2); ?v=1 keeps
-     the calmer first version available for instant rollback. Both
-     share the same room, data and photo wall. ?v=3 is the Digital
-     Universe preview, gated so the default never changes. */
+  /* v3 Digital Universe is the approved default (also explicit
+     ?v=3). ?v=2 keeps the cinematic Creative Workspace and ?v=1
+     the calmer first version, both available for instant rollback
+     by link; each version is also preserved as a git tag/branch. */
   const cwParam = new URLSearchParams(location.search).get("v");
-  const cwV3 = cwParam === "3";
-  const cwV2 = !cwV3 && cwParam !== "1";
+  const cwV3 = cwParam !== "1" && cwParam !== "2";
+  const cwV2 = cwParam === "2";
   window.__cwVersion = cwV3 ? 3 : cwV2 ? 2 : 1;
   const cwState = {
     progress: 0,
