@@ -1454,15 +1454,14 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     sceneStarted: false,
     sceneFailed: false,
   };
-  /* Photo-frame preview variants, behind ?frames=add|replace.
-     No parameter = the current wall of project posters, unchanged. */
-  const cwFramesMode = new URLSearchParams(location.search).get("frames");
-  const cwPhotoItems = [1, 2, 3, 4, 5, 6].map((n) => ({
-    title: "Hussein Taha",
-    meta: "Photo " + n + " of 6",
-    photo: "photos/photo-" + n + ".jpg",
-  }));
-  const cwReplaceSlots = [4, 6, 2, 8, 12, 15];
+  /* Hussien's nine personal photos replace the nine most visible
+     frames on the front wall; the remaining frames stay project
+     posters. Slot -> photo number, arranged so similar colours
+     are not side by side. */
+  const cwPhotoSlots = [
+    [4, 1], [6, 2], [2, 3], [8, 4], [12, 5], [15, 6],
+    [0, 7], [9, 9], [14, 8],
+  ];
   function cwFrameItems() {
     const items = [
       { title: "Hussein Taha", meta: "Full Stack Developer \u00b7 Cairo, Egypt" },
@@ -1471,13 +1470,16 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         meta: (r.language || "Code") + " \u00b7 Updated " + (r.updated || ""),
       })),
     ];
-    if (cwFramesMode === "add") items.push(...cwPhotoItems);
-    if (cwFramesMode === "replace")
-      cwReplaceSlots.forEach((slot, i) => (items[slot] = cwPhotoItems[i]));
+    cwPhotoSlots.forEach(([slot, n]) => {
+      items[slot] = {
+        title: "Hussein Taha",
+        meta: "Photo " + n + " of 9",
+        photo: "photos/photo-" + n + ".jpg",
+      };
+    });
     return items;
   }
-  window.__cwFramePreview = {
-    mode: cwFramesMode || "default",
+  window.__cwFrames = {
     items: cwFrameItems().map((i) => ({ title: i.title, photo: i.photo || null })),
   };
   const cwProjects = PROJECTS.map((p) => ({
@@ -1643,7 +1645,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         </section>
       </main>
 
-      <div id="cw-art-hint">🖼 Click any framed project on the wall to view it</div>
+      <div id="cw-art-hint">🖼 Click any framed photo or project on the wall to view it</div>
       <div id="cw-art-caption" role="dialog" aria-label="Framed project">
         <div><h4 id="cw-art-title"></h4><p id="cw-art-meta"></p></div>
         <button id="cw-art-prev" type="button">← Prev</button>
@@ -2167,10 +2169,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
 
     /* ---- gallery wall: framed posters of Hussien's projects ---- */
     const FRAME_ITEMS=cwFrameItems();
-    if(cwFramesMode==='add'||cwFramesMode==='replace'){
-      const hint=byId('cw-art-hint');
-      if(hint)hint.textContent='\uD83D\uDDBC Click any framed photo or project on the wall to view it';
-    }
     function framePhotoTexture(item,w,h){
       const tex=new THREE.TextureLoader().load(item.photo,loaded=>{
         const img=loaded.image;
@@ -2257,17 +2255,6 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     hangArt(10,12.35,5.1,-1.5,-Math.PI/2,1.95,2.5);
     hangArt(11,12.35,5.1,2.2,-Math.PI/2,1.95,2.5);
     hangArt(3,12.35,5.1,5.9,-Math.PI/2,1.95,2.5);
-    if(cwFramesMode==='add'){
-      /* photo frames: a top row on the back wall + two more on the
-         right wall, clear of window, clock, portrait and monitor */
-      hangArt(16,-6.9,11.95,-4.42,0,1.9,2.4);
-      hangArt(17,2.0,12.0,-4.42,0,1.9,2.4);
-      hangArt(18,5.6,11.95,-4.42,0,1.9,2.4);
-      hangArt(19,9.5,11.95,-4.42,0,1.9,2.4);
-      hangArt(20,12.35,8.8,9.6,-Math.PI/2,2.05,2.65);
-      hangArt(21,12.35,5.1,9.6,-Math.PI/2,1.95,2.5);
-    }
-
     /* click a frame -> camera glides to it */
     let focusedArt=null,focusBlend=0;
     const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
