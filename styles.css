@@ -2105,8 +2105,13 @@ kbd {
     radial-gradient(46rem 28rem at 12% 72%, rgba(20, 184, 166, .18), transparent 62%),
     radial-gradient(38rem 22rem at 70% 88%, rgba(249, 115, 22, .13), transparent 62%),
     radial-gradient(70rem 40rem at 50% 92%, rgba(14, 116, 233, .22), transparent 65%),
+    linear-gradient(180deg, rgba(1, 2, 10, .62), rgba(4, 6, 28, .45) 46%, rgba(2, 3, 14, .66)),
+    url("planets/sky-milky-way.jpg") center 38% / cover no-repeat,
     linear-gradient(180deg, #01020a 0%, #04061c 46%, #02030e 100%);
+  animation: duSkyDrift 90s ease-in-out infinite alternate;
 }
+@keyframes duSkyDrift { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 42% 38%, 0 0; }
+  to { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 58% 34%, 0 0; } }
 #du-stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
 #site-root.du-v3 .du-main { position: relative; z-index: 2; pointer-events: none; }
 #site-root.du-v3 .du-main a,
@@ -2372,38 +2377,101 @@ kbd {
 }
 #site-root.du-v3 .du-stats b {
   display: block; font-size: 1.7rem; font-weight: 800; color: #fff;
-  text-shadow: 0 0 20px rgba(56, 189, 248, .65);
+  background: linear-gradient(92deg, #67e8f9, #a78bfa 55%, #f0abfc);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 14px rgba(168, 85, 247, .55));
 }
+#site-root.du-v3 .du-stats div:nth-child(2) b { background-image: linear-gradient(92deg, #f0abfc, #fb7185 60%, #fbbf24); }
+#site-root.du-v3 .du-stats div:nth-child(3) b { background-image: linear-gradient(92deg, #6ee7b7, #22d3ee 60%, #818cf8); }
+#site-root.du-v3 .du-stats div:nth-child(4) b { background-image: linear-gradient(92deg, #fde68a, #f472b6 60%, #a78bfa); }
 #site-root.du-v3 .du-stats span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--du-soft); }
 #site-root.du-v3 .du-holo-label {
   letter-spacing: .24em; text-transform: uppercase; font-size: .68rem; font-weight: 700;
   color: var(--du-blue) !important; margin: 1.4rem 0 .8rem !important;
 }
-#site-root.du-v3 .du-holo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .65rem; }
-#site-root.du-v3 .du-holo {
-  position: relative; border: 1px solid var(--du-line); border-radius: .85rem; overflow: hidden;
-  padding: 0; cursor: pointer; background: #0a1030; aspect-ratio: 4 / 5;
+/* fantasy realms: imagined CSS orbs — saturated surreal gradients,
+   floating, glowing; no photography anywhere in this grid */
+#site-root.du-v3 .du-realm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+#site-root.du-v3 .du-realm {
+  position: relative; cursor: pointer; aspect-ratio: 1 / 1.08; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--c2) 55%, transparent);
+  border-radius: 1.15rem; padding: 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c2) 38%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 85% 90%, color-mix(in srgb, var(--c1) 26%, transparent), transparent 65%),
+    linear-gradient(165deg, #0b0f33, var(--c3) 130%);
+  box-shadow: inset 0 0 34px color-mix(in srgb, var(--c2) 30%, transparent);
+  animation: duRealmFloat 5.2s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.85s);
   transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
 }
-#site-root.du-v3 .du-holo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.22) contrast(1.06); transition: transform .5s ease; }
-#site-root.du-v3 .du-holo:hover img { transform: scale(1.09); }
-#site-root.du-v3 .du-credit {
-  font-size: .68rem !important; letter-spacing: .08em; text-transform: uppercase;
-  color: rgba(203, 216, 255, .5) !important; margin: .7rem 0 0 !important; text-align: right;
+@keyframes duRealmFloat { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+#site-root.du-v3 .du-realm-orb {
+  position: absolute; left: 50%; top: 42%; width: 56%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0%, var(--c1) 26%, var(--c2) 62%, var(--c3) 105%);
+  box-shadow: 0 0 34px var(--c2), 0 0 70px color-mix(in srgb, var(--c2) 55%, transparent),
+    inset -12px -14px 28px rgba(0, 0, 0, .45);
+  transition: transform .45s ease;
 }
-#site-root.du-v3 .du-holo::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(56, 189, 248, .14), transparent 40%, rgba(76, 29, 149, .34));
-  mix-blend-mode: screen; pointer-events: none;
+#site-root.du-v3 .du-realm-orb::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 148%; height: 42%;
+  transform: translate(-50%, -50%) rotate(-16deg); border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--c1) 80%, transparent);
+  box-shadow: 0 0 18px var(--c2); opacity: .85;
 }
-#site-root.du-v3 .du-holo span {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: .45rem .3rem;
-  font-size: .62rem; font-weight: 700; letter-spacing: .06em; color: #fff; text-align: center;
-  background: linear-gradient(0deg, rgba(2, 6, 23, .88), transparent);
+#site-root.du-v3 .du-realm-orb::after {
+  content: "✦"; position: absolute; right: -16%; top: -20%;
+  color: #fff; font-size: .95rem; text-shadow: 0 0 12px var(--c1), 0 0 24px var(--c2);
 }
-#site-root.du-v3 .du-holo:hover, #site-root.du-v3 .du-holo:focus-visible {
-  transform: translateY(-5px) scale(1.04); border-color: var(--du-magenta);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 26px rgba(56, 189, 248, .55), 0 0 44px rgba(217, 70, 239, .35);
+#site-root.du-v3 .du-realm--crystal .du-realm-orb {
+  border-radius: 0; width: 44%; aspect-ratio: 1 / 1.7;
+  clip-path: polygon(50% 0, 92% 34%, 68% 100%, 32% 100%, 8% 34%);
+  background: linear-gradient(165deg, #fff, var(--c1) 30%, var(--c2) 68%, var(--c3));
+}
+#site-root.du-v3 .du-realm--gate .du-realm-orb {
+  width: 48%; aspect-ratio: 1 / 1.35; border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 62%, #020617 0 34%, var(--c2) 58%, var(--c1) 82%, var(--c3));
+}
+#site-root.du-v3 .du-realm--isle .du-realm-orb {
+  width: 62%; aspect-ratio: 1.5 / 1; border-radius: 50% 50% 46% 54% / 72% 72% 28% 28%;
+}
+#site-root.du-v3 .du-realm--isle .du-realm-orb::before {
+  width: 52%; height: 88%; top: 118%; transform: translate(-50%, -50%);
+  border: 0; border-radius: 0; box-shadow: none; opacity: .95;
+  clip-path: polygon(4% 0, 96% 0, 50% 100%);
+  background: linear-gradient(180deg, var(--c2), var(--c3));
+}
+#site-root.du-v3 .du-realm--ember .du-realm-orb {
+  border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+  background: radial-gradient(circle at 38% 32%, #fff7ed, var(--c1) 24%, var(--c2) 58%, var(--c3) 102%);
+}
+#site-root.du-v3 .du-realm--abyss .du-realm-orb {
+  background: radial-gradient(circle at 50% 50%, #000 0 30%, var(--c3) 48%, var(--c2) 76%, var(--c1) 108%);
+}
+#site-root.du-v3 .du-realm--aurora .du-realm-orb {
+  background: conic-gradient(from 210deg, var(--c3), var(--c2) 28%, var(--c1) 52%, #fff 64%, var(--c2) 82%, var(--c3));
+}
+#site-root.du-v3 .du-realm span {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: .5rem .3rem;
+  font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; text-align: center; text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
+  background: linear-gradient(0deg, rgba(2, 6, 23, .82), transparent);
+}
+#site-root.du-v3 .du-realm:hover, #site-root.du-v3 .du-realm:focus-visible,
+#site-root.du-v3 .du-realm.active {
+  border-color: var(--c1);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .55), 0 0 30px var(--c2),
+    0 0 58px color-mix(in srgb, var(--c2) 60%, transparent);
+}
+#site-root.du-v3 .du-realm:hover .du-realm-orb, #site-root.du-v3 .du-realm.active .du-realm-orb {
+  transform: translate(-50%, -54%) scale(1.1);
+}
+#site-root.du-v3 .du-realm-readout {
+  margin: .95rem 0 0 !important; min-height: 3.2em; font-size: .94rem !important;
+  color: #f5d0fe !important; text-shadow: 0 0 18px rgba(217, 70, 239, .45);
 }
 
 /* skills */
@@ -2437,6 +2505,9 @@ kbd {
   content: ""; position: absolute; left: -1.6rem; top: .35rem; width: .72rem; height: .72rem;
   border-radius: 50%; background: var(--du-blue);
   box-shadow: 0 0 18px rgba(56, 189, 248, .95); border: 2px solid #dbeafe;
+}
+#site-root.du-v3 .du-timeline article:nth-child(2)::before {
+  background: #e879f9; box-shadow: 0 0 18px rgba(232, 121, 249, .95);
 }
 #site-root.du-v3 .du-when {
   letter-spacing: .24em; text-transform: uppercase; font-size: .72rem; font-weight: 700;
@@ -2494,8 +2565,8 @@ kbd {
   #site-root.du-v3 .du-dots { right: .45rem; gap: .65rem; }
   #site-root.du-v3 .du-dots button span { display: none; }
   #site-root.du-v3 .du-stats { grid-template-columns: repeat(2, 1fr); }
-  #site-root.du-v3 .du-holo-grid { grid-template-columns: repeat(5, 1fr); gap: .45rem; }
-  #site-root.du-v3 .du-holo span { display: none; }
+  #site-root.du-v3 .du-realm-grid { gap: .55rem; }
+  #site-root.du-v3 .du-realm span { font-size: .58rem; }
   #site-root.du-v3 .du-skills-grid { grid-template-columns: 1fr; }
   #site-root.du-v3 .du-col--right { margin-left: 0; }
   #du-hint { display: none; }
@@ -2504,6 +2575,6 @@ kbd {
 }
 @media (prefers-reduced-motion: reduce) {
   #site-root.du-v3 .reveal { opacity: 1; transform: none; transition: none; }
-  #site-root.du-v3 .du-pulse-dot, #site-root.du-v3 .du-scroll-cue span { animation: none; }
-  #site-root.du-v3 .du-panel, #site-root.du-v3 .du-btn, #site-root.du-v3 .du-holo { transition: none; }
+  #site-root.du-v3 .du-pulse-dot, #site-root.du-v3 .du-scroll-cue span, #site-root.du-v3 .du-fallback-bg { animation: none; }
+  #site-root.du-v3 .du-panel, #site-root.du-v3 .du-btn, #site-root.du-v3 .du-realm { transition: none; animation: none; }
 }

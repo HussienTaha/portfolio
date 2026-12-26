@@ -3011,25 +3011,27 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     { src: PROFILE.logo, label: "Beach portrait · 10 of 10", short: "Portrait" },
   ];
   const duPlanetColors = ["#38bdf8", "#818cf8", "#22d3ee", "#a78bfa", "#60a5fa"];
-  /* real planets (NASA / Wikimedia Commons public-domain photography),
-     shown in the About grid; Hussien's own photos stay orbiting the core */
-  const duPlanets = [
-    { name: "Mercury", src: "planets/mercury.jpg", fact: "The smallest planet — a year here lasts just 88 Earth days." },
-    { name: "Venus", src: "planets/venus.jpg", fact: "The hottest planet at ~465°C, spinning backwards under acid clouds." },
-    { name: "Earth", src: "planets/earth.jpg", fact: "Our home — the only known world with life, 71% covered by oceans." },
-    { name: "Mars", src: "planets/mars.jpg", fact: "The red planet, home to Olympus Mons, the tallest volcano known." },
-    { name: "Jupiter", src: "planets/jupiter.jpg", fact: "The giant — its Great Red Spot is a storm wider than Earth." },
-    { name: "Saturn", src: "planets/saturn.jpg", fact: "Rings of ice and rock; Saturn is so light it would float in water." },
-    { name: "Uranus", src: "planets/uranus.jpg", fact: "Tilted 98°, Uranus rolls around the Sun on its side." },
-    { name: "Neptune", src: "planets/neptune.jpg", fact: "The deep-blue world with the fastest winds in the solar system." },
-    { name: "The Moon", src: "planets/moon.jpg", fact: "Earth's companion, drifting 3.8 cm farther away every year." },
-    { name: "Pluto", src: "planets/pluto.jpg", fact: "The dwarf planet with a giant heart of nitrogen ice." },
+  /* imagined fantasy realms for the About panel — pure CSS orbs, no
+     photography; Hussien's own photos stay orbiting the core above */
+  const duRealms = [
+    { name: "Nebula Isles", shape: "isle", c: ["#f0abfc", "#a855f7", "#312e81"],
+      line: "Floating islands adrift in a magenta nebula sea, lit by crystal lighthouses." },
+    { name: "Crystal Moon", shape: "crystal", c: ["#a5f3fc", "#22d3ee", "#164e63"],
+      line: "A moon carved from one glowing crystal, humming with teal light." },
+    { name: "Aurora Gate", shape: "gate", c: ["#6ee7b7", "#14b8a6", "#1e1b4b"],
+      line: "A doorway of northern lights — step through and the sky changes colour." },
+    { name: "Ember Realm", shape: "ember", c: ["#fde68a", "#f97316", "#7c2d12"],
+      line: "A molten dream-world of golden rivers and slow, warm starfire." },
+    { name: "Violet Abyss", shape: "abyss", c: ["#c4b5fd", "#7c3aed", "#0b0620"],
+      line: "The deep violet dark between galaxies, where forgotten stars glow." },
+    { name: "Rose Nebula", shape: "aurora", c: ["#fbcfe8", "#ec4899", "#500724"],
+      line: "A rose-pink cloud nursery where new suns are being dreamed into being." },
   ];
   const duSections = [
     ["home", "Arrival"], ["about", "About"], ["projects", "Projects"],
     ["skills", "Skills"], ["experience", "Experience"], ["contact", "Contact"],
   ];
-  window.__duUniverse = { photos: duPhotos.map((p) => p.src), planets: duPlanets.map((p) => p.name), sections: duSections.map((s) => s[0]) };
+  window.__duUniverse = { photos: duPhotos.map((p) => p.src), realms: duRealms.map((r) => r.name), sections: duSections.map((s) => s[0]) };
 
   function renderUniverse() {
     const root = byId("site-root");
@@ -3100,11 +3102,11 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
               <div><b>2025</b><span>B.Sc. Software Eng.</span></div>
               <div><b>${SKILLS.reduce((n, g) => n + g.items.length, 0)}</b><span>Technologies</span></div>
             </div>
-            <p class="du-holo-label">Worlds of this universe — tap a planet</p>
-            <div class="du-holo-grid">
-              ${duPlanets.map((p, i) => `<button type="button" class="du-holo du-planet-card" data-du-planet="${i}" aria-label="Open ${escapeHtml(p.name)}"><img src="${p.src}" alt="${escapeHtml(p.name)} — real NASA photography" loading="lazy" /><span>${escapeHtml(p.name)}</span></button>`).join("")}
+            <p class="du-holo-label">Realms of imagination — tap a realm</p>
+            <div class="du-realm-grid">
+              ${duRealms.map((r, i) => `<button type="button" class="du-realm du-realm--${r.shape}" data-du-realm="${i}" style="--c1:${r.c[0]};--c2:${r.c[1]};--c3:${r.c[2]};--i:${i}" aria-label="Imagine ${escapeHtml(r.name)}"><i class="du-realm-orb" aria-hidden="true"></i><span>${escapeHtml(r.name)}</span></button>`).join("")}
             </div>
-            <p class="du-credit">Real planet photography · NASA / Wikimedia Commons</p>
+            <p class="du-realm-readout" id="du-realm-readout" aria-live="polite">✦ Six imagined worlds — no maps, only wonder. Tap one.</p>
           </div>
         </section>
 
@@ -3196,7 +3198,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         </section>
       </main>
 
-      <div id="du-hint">✦ Move your cursor — the universe follows. Tap a hologram photo, a planet, or a project world.</div>
+      <div id="du-hint">✦ Move your cursor — the universe follows. Tap a hologram photo, a fantasy realm, or a project world.</div>
       <div class="du-lightbox" id="du-lightbox" role="dialog" aria-label="Universe viewer" hidden>
         <figure>
           <img id="du-lightbox-img" alt="" />
@@ -3210,30 +3212,13 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       </div>
 
       <footer class="du-footer">
-        ${escapeHtml(PROFILE.fullName)} · ${escapeHtml(PROFILE.location)} · The Digital Universe — built with Three.js
+        ${escapeHtml(PROFILE.fullName)} · ${escapeHtml(PROFILE.location)} · The Digital Universe — built with Three.js · Milky Way sky © ESO/S. Brunier (CC BY 4.0)
       </footer>
     </div>`;
   }
 
   let duPhotoIndex = 0;
-  let duPlanetIndex = 0;
-  let duLightboxMode = "photo";
-  function duOpenPlanet(i) {
-    duLightboxMode = "planet";
-    duPlanetIndex = (i + duPlanets.length) % duPlanets.length;
-    const box = byId("du-lightbox");
-    if (!box) return;
-    const p = duPlanets[duPlanetIndex];
-    byId("du-lightbox-img").src = p.src;
-    byId("du-lightbox-img").alt = p.name + " — real NASA photography";
-    byId("du-lightbox-title").textContent = p.name;
-    byId("du-lightbox-meta").textContent =
-      p.fact + " · " + (duPlanetIndex + 1) + " of " + duPlanets.length + " · ← → to browse · Esc to return";
-    box.hidden = false;
-    requestAnimationFrame(() => box.classList.add("open"));
-  }
   function duOpenPhoto(i) {
-    duLightboxMode = "photo";
     duPhotoIndex = (i + duPhotos.length) % duPhotos.length;
     const box = byId("du-lightbox");
     if (!box) return;
@@ -3276,11 +3261,18 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     if (!root) return;
     root.addEventListener("click", async (e) => {
       if (e.target.closest("#du-skip-intro")) { duDismissIntro(true); return; }
-      const planetCard = e.target.closest("[data-du-planet]");
-      if (planetCard) { duOpenPlanet(Number(planetCard.getAttribute("data-du-planet"))); return; }
+      const realm = e.target.closest("[data-du-realm]");
+      if (realm) {
+        const r = duRealms[Number(realm.getAttribute("data-du-realm"))];
+        root.querySelectorAll(".du-realm").forEach((b) => b.classList.toggle("active", b === realm));
+        const out = byId("du-realm-readout");
+        if (out && r) out.textContent = "✦ " + r.name + " — " + r.line;
+        try { cwEmailBurst(realm); } catch (_) {}
+        return;
+      }
       if (e.target.closest("#du-photo-close")) { duClosePhoto(); return; }
-      if (e.target.closest("#du-photo-prev")) { duLightboxMode === "planet" ? duOpenPlanet(duPlanetIndex - 1) : duOpenPhoto(duPhotoIndex - 1); return; }
-      if (e.target.closest("#du-photo-next")) { duLightboxMode === "planet" ? duOpenPlanet(duPlanetIndex + 1) : duOpenPhoto(duPhotoIndex + 1); return; }
+      if (e.target.closest("#du-photo-prev")) { duOpenPhoto(duPhotoIndex - 1); return; }
+      if (e.target.closest("#du-photo-next")) { duOpenPhoto(duPhotoIndex + 1); return; }
       if (e.target.id === "du-lightbox") { duClosePhoto(); return; }
       const copy = e.target.closest("#du-copy-email");
       if (copy) {
@@ -3313,8 +3305,8 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const box = byId("du-lightbox");
       if (box && !box.hidden) {
         if (e.key === "Escape") duClosePhoto();
-        if (e.key === "ArrowRight") duLightboxMode === "planet" ? duOpenPlanet(duPlanetIndex + 1) : duOpenPhoto(duPhotoIndex + 1);
-        if (e.key === "ArrowLeft") duLightboxMode === "planet" ? duOpenPlanet(duPlanetIndex - 1) : duOpenPhoto(duPhotoIndex - 1);
+        if (e.key === "ArrowRight") duOpenPhoto(duPhotoIndex + 1);
+        if (e.key === "ArrowLeft") duOpenPhoto(duPhotoIndex - 1);
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -3418,7 +3410,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(innerWidth, innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.22;
 
     const loadManager = new THREE.LoadingManager();
     loadManager.onProgress = (url, loaded, total) => {
@@ -3435,7 +3427,20 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     };
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x04061a, 0.016);
+    scene.fog = new THREE.FogExp2(0x04061a, 0.0105);
+    /* Milky Way sky: ESO 360° panorama (S. Brunier, CC BY 4.0) as the
+       main background layer — dense diagonal star band in teal, rose
+       and amber behind every scene, tilted for drama, dimmed so text
+       stays readable; slow drift + mouse parallax in the loop */
+    const skyBaseY = 2.35;
+    new THREE.TextureLoader(loadManager).load("planets/sky-milky-way.jpg", (tex) => {
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      scene.background = tex;
+      scene.backgroundIntensity = 0.66;
+      scene.backgroundBlurriness = 0.05;
+      if (scene.backgroundRotation) scene.backgroundRotation.set(0.12, skyBaseY, 0.38);
+    });
     const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 220);
     camera.position.set(0, 0.6, 11);
 
@@ -3470,17 +3475,55 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     };
+    /* nebula cloud texture: dozens of overlapping soft blobs clustered
+       off-centre, so the clouds have real wispy structure and texture */
+    const nebulaTexture = (inner, outer) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const g = c.getContext("2d");
+      g.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 110; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = Math.pow(Math.random(), 1.6) * 92;
+        const x = 128 + Math.cos(a) * d * 1.25;
+        const y = 128 + Math.sin(a) * d * 0.72;
+        const r = 14 + Math.random() * 52;
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, i % 3 ? inner : outer);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        g.globalAlpha = 0.05 + Math.random() * 0.13;
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      /* bright young stars embedded in the cloud */
+      g.globalAlpha = 1;
+      for (let i = 0; i < 46; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = Math.pow(Math.random(), 1.4) * 104;
+        g.fillStyle = "rgba(255,255,255," + (0.25 + Math.random() * 0.65) + ")";
+        g.beginPath();
+        g.arc(128 + Math.cos(a) * d * 1.25, 128 + Math.sin(a) * d * 0.72,
+          Math.random() < 0.12 ? 1.7 : 0.8, 0, Math.PI * 2);
+        g.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    };
     const addNebula = (x, y, z, scale, inner, outer, opacity) => {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTexture(inner, outer), transparent: true, opacity,
-        depthWrite: false, blending: THREE.AdditiveBlending,
+        map: nebulaTexture(inner, outer), transparent: true, opacity,
+        depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+        rotation: Math.random() * Math.PI * 2,
       }));
       s.position.set(x, y, z);
-      s.scale.set(scale, scale, 1);
+      s.scale.set(scale * 1.45, scale * 0.85, 1);
       scene.add(s);
       return s;
     };
-    addNebula(-14, 6, -26, 46, "rgba(56,130,246,.55)", "rgba(76,29,149,.28)", 0.5);
+    addNebula(-15, 7, -26, 48, "rgba(56,130,246,.6)", "rgba(76,29,149,.32)", 0.62);
     addNebula(16, -8, -58, 58, "rgba(139,92,246,.5)", "rgba(30,27,120,.3)", 0.46);
     addNebula(-16, 9, -96, 54, "rgba(34,211,238,.42)", "rgba(76,29,149,.26)", 0.42);
     addNebula(0, 2, -126, 44, "rgba(129,140,248,.55)", "rgba(56,189,248,.2)", 0.5);
@@ -3494,6 +3537,10 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       addNebula(-19, -5, -108, 54, "rgba(34,211,238,.42)", "rgba(30,27,120,.28)", 0.44),
       addNebula(14, 10, -122, 46, "rgba(236,72,153,.36)", "rgba(76,29,149,.26)", 0.42),
       addNebula(0, -12, -18, 40, "rgba(37,99,235,.4)", "rgba(76,29,149,.24)", 0.4),
+      addNebula(-20, 12, -44, 44, "rgba(236,72,153,.4)", "rgba(88,28,135,.28)", 0.5),
+      addNebula(21, -11, -62, 46, "rgba(34,211,238,.44)", "rgba(8,47,73,.3)", 0.5),
+      addNebula(-18, -12, -92, 48, "rgba(249,115,22,.34)", "rgba(124,45,18,.26)", 0.44),
+      addNebula(18, 12, -114, 44, "rgba(139,92,246,.48)", "rgba(219,39,119,.24)", 0.5),
     ];
 
     /* starfield + drifting dust (round soft sprites, never square pixels) */
@@ -3509,13 +3556,13 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({
         size, color, map: starTexture, transparent: true, opacity, depthWrite: false,
-        blending: THREE.AdditiveBlending, sizeAttenuation: true,
+        blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false,
       }));
       scene.add(pts);
       return pts;
     };
-    const stars = makePoints(isMobile ? 900 : 2200, [90, 55, 165], 0.2, 0xcfe4ff, 0.9);
-    const dust = makePoints(isMobile ? 260 : 650, [46, 30, 150], 0.11, 0x93c5fd, 0.55);
+    const stars = makePoints(isMobile ? 1300 : 3400, [100, 62, 175], 0.22, 0xcfe4ff, 0.95);
+    const dust = makePoints(isMobile ? 340 : 900, [52, 34, 160], 0.12, 0x93c5fd, 0.6);
     /* coloured star layers at different depths, twinkling out of phase */
     const starPalette = [0xffffff, 0xbfdbfe, 0xfde68a, 0xfbcfe8, 0xa5f3fc, 0xddd6fe];
     const makeColoredStars = (count, spread, size, opacity) => {
@@ -3534,20 +3581,20 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({
         size, vertexColors: true, map: starTexture, transparent: true, opacity,
-        depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+        depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false,
       }));
       scene.add(pts);
       return pts;
     };
-    const starLayerA = makeColoredStars(isMobile ? 500 : 1300, [110, 64, 175], 0.3, 0.95);
-    const starLayerB = makeColoredStars(isMobile ? 350 : 900, [70, 44, 160], 0.16, 0.8);
+    const starLayerA = makeColoredStars(isMobile ? 750 : 2100, [120, 72, 185], 0.32, 0.98);
+    const starLayerB = makeColoredStars(isMobile ? 550 : 1500, [80, 50, 170], 0.17, 0.88);
     /* milky-way band: a dense diagonal river of faint stars */
     const milkyWay = (() => {
-      const count = isMobile ? 700 : 1900;
+      const count = isMobile ? 1100 : 3400;
       const pos = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
         const along = (Math.random() - 0.5) * 150;
-        const band = (Math.random() + Math.random() + Math.random() - 1.5) * 7;
+        const band = (Math.random() + Math.random() + Math.random() - 1.5) * 5.2;
         pos[i * 3] = along * 0.82 + band * 0.57;
         pos[i * 3 + 1] = along * 0.57 - band * 0.82 + 6;
         pos[i * 3 + 2] = -30 - Math.random() * 130;
@@ -3555,21 +3602,31 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({
-        size: 0.13, color: 0xdbeafe, map: starTexture, transparent: true, opacity: 0.5,
-        depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+        size: 0.18, color: 0xe8f2ff, map: starTexture, transparent: true, opacity: 0.85,
+        depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false,
       }));
       scene.add(pts);
       return pts;
     })();
-    /* occasional shooting stars streaking across the dark */
+    /* milky-way glow: a soft diagonal river of light behind the stars,
+       clearly visible from the arrival scene */
+    const milkyGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: nebulaTexture("rgba(191,219,254,.5)", "rgba(147,197,253,.3)"),
+      transparent: true, opacity: 0.34, depthWrite: false,
+      blending: THREE.AdditiveBlending, fog: false, rotation: -0.62,
+    }));
+    milkyGlow.position.set(-4, 10, -72);
+    milkyGlow.scale.set(130, 30, 1);
+    scene.add(milkyGlow);
+    /* frequent shooting stars streaking across the dark */
     const shootingStars = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({
         map: glowTexture("rgba(255,255,255,1)", "rgba(125,211,252,.5)"),
         transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
       }));
-      s.scale.set(3.2, 0.14, 1);
-      s.userData = { next: 2 + i * 4 + Math.random() * 5, t0: -1, from: new THREE.Vector3(), vel: new THREE.Vector3() };
+      s.scale.set(5.2, 0.2, 1);
+      s.userData = { next: 1.2 + i * 2.1 + Math.random() * 2.5, t0: -1, from: new THREE.Vector3(), vel: new THREE.Vector3() };
       scene.add(s);
       shootingStars.push(s);
     }
@@ -3626,6 +3683,53 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       rings.push(ring);
     });
 
+    /* asteroid belt: a tilted river of tiny rocks around the core,
+       inside the photo orbit */
+    const asteroidBelt = (() => {
+      const count = isMobile ? 380 : 950;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const c = new THREE.Color();
+      const rockPalette = [0xd6c7a8, 0xa8a29e, 0xfcd9a8, 0xbfdbfe, 0xe7e5e4];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 5.5 + (Math.random() + Math.random() - 1) * 0.85;
+        pos[i * 3] = Math.cos(a) * r;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 0.55;
+        pos[i * 3 + 2] = Math.sin(a) * r;
+        c.setHex(rockPalette[(Math.random() * rockPalette.length) | 0]);
+        col.set([c.r, c.g, c.b], i * 3);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        size: 0.09, vertexColors: true, map: starTexture, transparent: true,
+        opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+      }));
+      pts.rotation.set(1.18, 0, 0.32);
+      scene.add(pts);
+      return pts;
+    })();
+
+    /* aurora ribbons: slow surreal curtains of teal/magenta light
+       draped over the arrival, breathing gently */
+    const auroras = [
+      ["rgba(45,212,191,.5)", "rgba(20,184,166,.25)", -6, 8.5, -30, 64, 15, -0.32],
+      ["rgba(232,121,249,.42)", "rgba(168,85,247,.22)", 8, 10, -38, 72, 17, 0.26],
+      ["rgba(251,191,36,.3)", "rgba(249,115,22,.16)", 0, -9.5, -34, 58, 13, -0.18],
+    ].map(([inner, outer, x, y, z, sx, sy, rot]) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: nebulaTexture(inner, outer), transparent: true, opacity: 0.4,
+        depthWrite: false, blending: THREE.AdditiveBlending, fog: false, rotation: rot,
+      }));
+      s.position.set(x, y, z);
+      s.scale.set(sx, sy, 1);
+      s.userData = { baseRot: rot, baseOpacity: 0.4 };
+      scene.add(s);
+      return s;
+    });
+
     /* Hussien's photos as holograms orbiting the core */
     const texLoader = new THREE.TextureLoader(loadManager);
     const photoOrbit = new THREE.Group();
@@ -3679,12 +3783,15 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     const makePlanet = (radius, colorHex, x, y, z, withRing, textureName) => {
       const group = new THREE.Group();
       group.position.set(x, y, z);
+      const tex = textureName ? planetTexture(textureName) : null;
       const ball = new THREE.Mesh(
         new THREE.SphereGeometry(radius, 48, 32),
-        textureName
+        tex
           ? new THREE.MeshStandardMaterial({
-              map: planetTexture(textureName), roughness: 0.85, metalness: 0.05,
-              emissive: new THREE.Color(colorHex), emissiveIntensity: 0.07,
+              /* self-lit by its own real photography (emissiveMap), so
+                 Mars stays red and Venus stays golden in any light */
+              map: tex, emissiveMap: tex, emissive: 0xffffff,
+              emissiveIntensity: 0.42, roughness: 0.9, metalness: 0,
             })
           : new THREE.MeshStandardMaterial({
               color: new THREE.Color(colorHex), roughness: 0.32, metalness: 0.25,
@@ -3703,19 +3810,24 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
               gl_Position = projectionMatrix * mv; }`,
           fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec3 vN; varying vec3 vV;
             void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0);
-              gl_FragColor = vec4(uColor * f * 1.5, f * uOpacity); }`,
+              gl_FragColor = vec4(uColor * f * 2.1, f * uOpacity); }`,
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
         })
       );
       group.add(atmosphere);
       const wire = new THREE.Mesh(
         new THREE.IcosahedronGeometry(radius * 1.14, 2),
-        new THREE.MeshBasicMaterial({ color: colorHex, wireframe: true, transparent: true, opacity: 0.16 })
+        new THREE.MeshBasicMaterial({
+          color: colorHex, wireframe: true, transparent: true,
+          /* barely-there over real photography, stronger on plain worlds */
+          opacity: textureName ? 0.045 : 0.16,
+        })
       );
       group.add(wire);
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({
         map: glowTexture("rgba(165,243,252,.75)", "rgba(99,102,241,.28)"),
-        transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending,
+        transparent: true, opacity: textureName ? 0.3 : 0.5,
+        depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
       }));
       glow.scale.set(radius * 4.6, radius * 4.6, 1);
       group.add(glow);
@@ -3739,6 +3851,90 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
     };
     const aboutWorld = makePlanet(1.9, "#38bdf8", -7.5, 0.6, -20, false, "earth");
 
+    /* fantasy layer: glowing crystals, floating isles and magic rings —
+       imagined, surreal, saturated; no realism required */
+    const fantasyItems = [];
+    const crystalColors = [0xe879f9, 0x22d3ee, 0xfbbf24, 0xa78bfa, 0x34d399, 0xf472b6];
+    const makeCrystal = (x, y, z, s, color) => {
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(s),
+        new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: 0.85,
+          roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.92,
+        })
+      );
+      m.scale.y = 2.3;
+      m.position.set(x, y, z);
+      m.userData = { baseY: y, phase: Math.random() * Math.PI * 2, spin: 0.4 + Math.random() * 0.7 };
+      scene.add(m);
+      fantasyItems.push(m);
+      return m;
+    };
+    const makeIsle = (x, y, z, s, color) => {
+      const g = new THREE.Group();
+      const rock = new THREE.Mesh(
+        new THREE.ConeGeometry(s, s * 1.9, 7),
+        new THREE.MeshStandardMaterial({
+          color: 0x4c1d95, emissive: color, emissiveIntensity: 0.28,
+          roughness: 0.9, flatShading: true,
+        })
+      );
+      rock.rotation.x = Math.PI;
+      rock.position.y = -s * 0.95;
+      const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(s * 1.02, s * 0.86, s * 0.22, 24),
+        new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: 0.55, roughness: 0.4,
+        })
+      );
+      const spire = new THREE.Mesh(
+        new THREE.OctahedronGeometry(s * 0.34),
+        new THREE.MeshStandardMaterial({
+          color: 0xffffff, emissive: color, emissiveIntensity: 1.1, roughness: 0.1,
+        })
+      );
+      spire.scale.y = 2.4;
+      spire.position.y = s * 0.75;
+      g.add(rock, cap, spire);
+      g.position.set(x, y, z);
+      g.userData = { baseY: y, phase: Math.random() * Math.PI * 2, spin: 0.12 + Math.random() * 0.2 };
+      scene.add(g);
+      fantasyItems.push(g);
+      return g;
+    };
+    const fantasyAbout = new THREE.Group();
+    scene.add(fantasyAbout);
+    /* crystals + isles crowning the About world (left side, clear of text) */
+    [[-11.5, 3.4, -21, 0.34], [-4.2, 3.9, -22, 0.26], [-11, -2.6, -19, 0.3],
+     [-4.6, -2.9, -21.5, 0.22], [-7.6, 4.6, -23, 0.2]].forEach(([x, y, z, s], i) => {
+      fantasyAbout.add(makeCrystal(x, y, z, s, crystalColors[i % crystalColors.length]));
+    });
+    [[-12.2, 0.4, -24, 0.85], [-3.4, 1.6, -25, 0.65], [-10.6, -3.8, -26, 0.55]].forEach(([x, y, z, s], i) => {
+      fantasyAbout.add(makeIsle(x, y, z, s, crystalColors[(i + 2) % crystalColors.length]));
+    });
+    /* magic rings tilted around the About world */
+    [[3.1, 0xe879f9, 1.2, 0.4], [3.7, 0x22d3ee, 1.45, -0.6], [4.3, 0xfbbf24, 1.05, 1.0]].forEach(([r, color, rx, rz]) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.028, 10, 160),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, fog: false })
+      );
+      ring.position.set(-7.5, 0.6, -20);
+      ring.rotation.set(rx, 0, rz);
+      ring.userData = { baseY: 0.6, phase: Math.random() * Math.PI * 2, spin: 0.25, magicRing: true };
+      fantasyAbout.add(ring);
+      fantasyItems.push(ring);
+    });
+    /* stray crystals + isles drifting through the whole journey */
+    const fantasyJourney = new THREE.Group();
+    scene.add(fantasyJourney);
+    [[-11, 4.5, -52], [11.5, -4, -63], [-12, -4.5, -84], [12, 4.8, -97],
+     [-11.5, 5, -116], [11, -5, -128]].forEach(([x, y, z], i) => {
+      fantasyJourney.add(makeCrystal(x, y, z, 0.3 + (i % 3) * 0.09, crystalColors[i % crystalColors.length]));
+    });
+    [[12.5, 2.5, -76, 0.7], [-12.5, 2, -108, 0.8]].forEach(([x, y, z, s], i) => {
+      fantasyJourney.add(makeIsle(x, y, z, s, crystalColors[(i + 4) % crystalColors.length]));
+    });
+
     /* ---- Scene 03: project worlds ---- */
     const projectTextures = ["mars", "jupiter", "saturn", "neptune", "venus"];
     const projectWorlds = PROJECTS.map((p, i) => {
@@ -3749,17 +3945,40 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       return w;
     });
 
+    /* small moons circling every project world */
+    const projectMoons = projectWorlds.map((w, i) => {
+      const pivot = new THREE.Group();
+      const moon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17 + (i % 3) * 0.045, 24, 18),
+        new THREE.MeshStandardMaterial({
+          color: 0xd6d3d1, roughness: 0.95, metalness: 0,
+          emissive: 0x9ca3af, emissiveIntensity: 0.35,
+        })
+      );
+      moon.position.set(2.35 + i * 0.14, 0.35, 0);
+      pivot.rotation.set(0.5 + i * 0.22, 0, 0.3 - i * 0.14);
+      pivot.add(moon);
+      w.group.add(pivot);
+      return pivot;
+    });
+
     /* giant real worlds looming in the far background — another world,
        not a backdrop: Saturn over the arrival, Neptune by the skills,
        Jupiter behind the timeline, Uranus watching the portal */
     const bgWorlds = [
-      makePlanet(4.6, "#e7c98a", 17.5, 7.5, -38, true, "saturn"),
-      makePlanet(3.6, "#3b82f6", -17, 6, -102, false, "neptune"),
-      makePlanet(4.2, "#f59e0b", -18, -6.5, -124, false, "jupiter"),
-      makePlanet(3.1, "#5eead4", 16.5, 6.5, -140, true, "uranus"),
-      makePlanet(2.6, "#f97316", 18, -7, -66, false, "mars"),
+      /* Saturn: a true giant looming over the arrival, high and to the
+         right so it never hides behind the name or the photo orbit */
+      makePlanet(6.6, "#e7c98a", 21.5, 10, -40, true, "saturn"),
+      makePlanet(4.2, "#3b82f6", -20.5, 8, -104, false, "neptune"),
+      makePlanet(5.0, "#f59e0b", -21.5, -8.5, -126, false, "jupiter"),
+      makePlanet(3.7, "#5eead4", 20, 8.5, -142, true, "uranus"),
+      makePlanet(3.1, "#f97316", 21.5, -8.5, -68, false, "mars"),
     ];
-    bgWorlds.forEach((w) => { w.wire.visible = false; });
+    bgWorlds.forEach((w) => {
+      w.wire.visible = false;
+      /* background giants glow with their own light */
+      w.ball.material.emissiveIntensity = 0.62;
+    });
 
     /* ---- Scene 04: skills constellation ---- */
     const constellation = new THREE.Group();
@@ -3984,8 +4203,11 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       fadeGroups.push({ obj, mats, fadeInZ, fadeOutZ });
     };
     registerFade(core, null, -7);
+    registerFade(asteroidBelt, null, -7);
+    auroras.forEach((a) => registerFade(a, null, -9));
     registerFade(photoOrbit, null, -7);
     registerFade(aboutWorld.group, -2, -27);
+    registerFade(fantasyAbout, -2, -27);
     projectWorlds.forEach((w, i) => registerFade(w.group, -24 - i * 11, -39.5 - i * 11));
     registerFade(constellation, -76, -91);
     registerFade(timeline, -96, -108.5);
@@ -4032,14 +4254,18 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
       mouse.x += (mouse.tx - mouse.x) * 0.045;
       mouse.y += (mouse.ty - mouse.y) * 0.045;
       if (!reduced) {
-        targetPos.x += mouse.x * 0.85;
-        targetPos.y += -mouse.y * 0.55 + Math.sin(t * 0.5) * 0.12;
+        targetPos.x += mouse.x * 1.2;
+        targetPos.y += -mouse.y * 0.8 + Math.sin(t * 0.5) * 0.12;
       }
       const ease = reduced ? 1 : 0.055;
       camPos.lerp(targetPos, ease);
       camLook.lerp(targetLook, ease);
       camera.position.copy(camPos);
       camera.lookAt(camLook);
+      if (scene.backgroundRotation) {
+        scene.backgroundRotation.y = skyBaseY + (reduced ? 0 : t * 0.0022 + mouse.x * 0.035);
+        scene.backgroundRotation.x = 0.12 + (reduced ? 0 : mouse.y * 0.02);
+      }
       applySceneFades(camPos.z);
 
       if (!reduced) {
@@ -4051,6 +4277,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         core.position.y = Math.sin(t * 0.7) * 0.22;
         coreGlow.material.opacity = 0.62 + Math.sin(t * 1.4) * 0.16;
         rings.forEach((r, i) => { r.rotation.z += dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1); });
+        asteroidBelt.rotation.y = t * 0.05;
         photoMeshes.forEach(({ frame }) => {
           const u = frame.userData;
           const ang = u.angle + t * u.speed;
@@ -4064,9 +4291,15 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           frame.scale.set(s, s, 1);
           frame.lookAt(camera.position);
         });
+        fantasyItems.forEach((m) => {
+          m.position.y = m.userData.baseY + Math.sin(t * 0.7 + m.userData.phase) * 0.32;
+          m.rotation.y += dt * m.userData.spin;
+          if (m.userData.magicRing) m.rotation.z += dt * 0.18;
+        });
         aboutWorld.ball.rotation.y = t * 0.16;
         aboutWorld.wire.rotation.y = -t * 0.08;
         aboutWorld.group.position.y = 0.6 + Math.sin(t * 0.55) * 0.3;
+        projectMoons.forEach((p, i) => { p.rotation.y = t * (0.55 + i * 0.11) + i * 1.7; });
         projectWorlds.forEach((w, i) => {
           w.ball.rotation.y = t * (0.14 + i * 0.02);
           w.wire.rotation.y = -t * 0.07;
@@ -4084,16 +4317,36 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         portalRing2.rotation.z = -t * 0.14;
         portalDisc.material.opacity = 0.72 + Math.sin(t * 1.8) * 0.18;
         portalGlow.material.opacity = 0.66 + Math.sin(t * 1.8) * 0.2;
-        stars.rotation.y = t * 0.004;
-        dust.rotation.y = -t * 0.006;
-        dust.position.y = Math.sin(t * 0.24) * 0.5;
-        starLayerA.material.opacity = 0.82 + Math.sin(t * 1.7) * 0.16;
-        starLayerB.material.opacity = 0.68 + Math.sin(t * 2.6 + 2.1) * 0.2;
-        starLayerA.rotation.y = t * 0.0022;
-        starLayerB.rotation.y = -t * 0.003;
-        milkyWay.material.opacity = 0.42 + Math.sin(t * 0.6) * 0.1;
+        /* living sky, slow and calm: each star layer drifts at its own
+           gentle pace and parallaxes against mouse + scroll depth */
+        stars.rotation.y = t * 0.0016;
+        stars.position.x = mouse.x * -0.7;
+        stars.position.y = mouse.y * 0.45 + camPos.z * 0.012;
+        dust.rotation.y = -t * 0.0024;
+        dust.position.x = mouse.x * -1.6;
+        dust.position.y = Math.sin(t * 0.18) * 0.5 + mouse.y * 0.9;
+        starLayerA.material.opacity = 0.86 + Math.sin(t * 0.9) * 0.12;
+        starLayerB.material.opacity = 0.74 + Math.sin(t * 1.3 + 2.1) * 0.14;
+        starLayerA.material.size = 0.32 + Math.sin(t * 0.7) * 0.035;
+        starLayerB.material.size = 0.17 + Math.sin(t * 1.1 + 1.3) * 0.025;
+        starLayerA.rotation.y = t * 0.0011;
+        starLayerA.position.x = mouse.x * -1.1;
+        starLayerA.position.y = mouse.y * 0.7 + camPos.z * 0.02;
+        starLayerB.rotation.y = -t * 0.0015;
+        starLayerB.position.x = mouse.x * -2.1;
+        starLayerB.position.y = mouse.y * 1.2 + camPos.z * 0.032;
+        milkyWay.rotation.y = t * 0.0008;
+        milkyWay.position.x = mouse.x * -0.9;
+        milkyGlow.position.x = -4 + mouse.x * -1.4 + Math.sin(t * 0.05) * 1.6;
+        auroras.forEach((a, i) => {
+          a.material.opacity = a.userData.baseOpacity + Math.sin(t * 0.32 + i * 2.1) * 0.13;
+          a.material.rotation = a.userData.baseRot + Math.sin(t * 0.07 + i * 1.4) * 0.05;
+        });
+        coreGlow.scale.setScalar(11 + Math.sin(t * 0.8) * 1.1);
+        milkyWay.material.opacity = 0.78 + Math.sin(t * 0.6) * 0.14;
+        milkyGlow.material.opacity = 0.3 + Math.sin(t * 0.45) * 0.07;
         nebulae.forEach((n, i) => {
-          n.material.opacity = (i % 2 ? 0.4 : 0.46) + Math.sin(t * 0.35 + i * 1.9) * 0.09;
+          n.material.opacity = (i % 2 ? 0.48 : 0.55) + Math.sin(t * 0.35 + i * 1.9) * 0.1;
           n.material.rotation = Math.sin(t * 0.05 + i) * 0.12;
         });
         bgWorlds.forEach((w, i) => {
@@ -4105,15 +4358,15 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           if (u.t0 < 0 && t > u.next) {
             u.t0 = t;
             u.from.set(camPos.x + (Math.random() - 0.5) * 26, camPos.y + 7 + Math.random() * 6, camPos.z - 34 - Math.random() * 20);
-            u.vel.set((Math.random() > 0.5 ? 1 : -1) * (13 + Math.random() * 8), -6 - Math.random() * 4, 0);
+            u.vel.set((Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 9), -7 - Math.random() * 5, 0);
             s.material.rotation = Math.atan2(u.vel.y, u.vel.x);
           }
           if (u.t0 >= 0) {
             const k = (t - u.t0) / 1.15;
-            if (k >= 1) { u.t0 = -1; u.next = t + 4 + Math.random() * 8; s.material.opacity = 0; }
+            if (k >= 1) { u.t0 = -1; u.next = t + 4 + Math.random() * 6; s.material.opacity = 0; }
             else {
               s.position.copy(u.from).addScaledVector(u.vel, t - u.t0);
-              s.material.opacity = Math.sin(k * Math.PI) * 0.95;
+              s.material.opacity = Math.sin(k * Math.PI);
             }
           }
         });
@@ -4134,7 +4387,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
         if (fps < 34 && qualityStep < 3) {
           qualityStep++;
           if (qualityStep === 1) { pixelRatio = Math.max(1, pixelRatio - 0.35); renderer.setPixelRatio(pixelRatio); }
-          else if (qualityStep === 2) { dust.visible = false; milkyWay.visible = false; starLayerB.visible = false; }
+          else if (qualityStep === 2) { dust.visible = false; milkyWay.visible = false; milkyGlow.visible = false; starLayerB.visible = false; }
           else { pixelRatio = 1; renderer.setPixelRatio(1); stars.material.opacity = 0.6; }
         }
       }
