@@ -83,6 +83,14 @@ const LANGUAGES = [
    and starred in the Website mode repo grid. Strongest first. */
 const PROJECTS = [
   {
+    name: "mat3my",
+    repo: "mat3my",
+    language: "TypeScript",
+    tech: ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Prisma", "Socket.IO"],
+    description:
+      "Mat3my — complete full-stack restaurant management system: QR table ordering with per-item ingredient customization, realtime kitchen display with wait timers, customer live tracking, cashier shifts and session invoices, daily accounts, inventory with recipe-based stock deduction, reports with CSV export, and per-user dashboard permissions.",
+  },
+  {
     name: "TaskFlow-jira",
     repo: "TaskFlow-jira",
     language: "TypeScript",
@@ -141,6 +149,7 @@ const ARCHIVE = [
 /* Every public GitHub repository, strongest first.
    Shown in full on the Website mode Projects section. */
 const REPOS = [
+  { name: "mat3my", language: "TypeScript", updated: "Dec 2026", description: "Mat3my — full-stack restaurant management system: QR table ordering with ingredient customization, realtime kitchen, cashier shifts and invoices, daily accounts, inventory and recipes, reports — React, TypeScript, Node.js, PostgreSQL, Prisma, Socket.IO." },
   { name: "TaskFlow-jira", language: "TypeScript", updated: "Aug 2026", description: "Full-stack, real-time task & team management system (Jira-style) — boards, teams and progress tracking with Next.js and NestJS." },
   { name: "E-commerceApp-Nestjs", language: "TypeScript", updated: "Jan 2026", description: "Orderaty e-commerce platform backend — JWT auth, role-based access, Stripe payments, AWS S3 storage and Redis caching in a modular NestJS architecture." },
   { name: "socialApp", language: "TypeScript", updated: "Nov 2025", description: "Social networking platform — accounts, posts, likes, comments and live interaction, with GraphQL and Socket.IO real-time features." },
