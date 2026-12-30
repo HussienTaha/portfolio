@@ -3093,7 +3093,7 @@ Tip: use the "IDE / Docs" switch (top-right) to change how you read this portfol
           <section class="du-section du-projects-intro">
             <div class="du-col du-panel reveal">
               <p class="du-eyebrow">Scene 03 — Projects as Living Worlds</p>
-              <h2>Five worlds,<br /><em>built for real.</em></h2>
+              <h2>Six worlds,<br /><em>built for real.</em></h2>
               <p>Every featured project is its own planet in this universe. Keep scrolling —
                 the camera travels to each world, or tap a planet to fly straight there.</p>
             </div>

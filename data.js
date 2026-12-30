@@ -86,9 +86,9 @@ const PROJECTS = [
     name: "mat3my",
     repo: "mat3my",
     language: "TypeScript",
-    tech: ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Prisma", "Socket.IO"],
+    tech: ["React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Prisma", "Socket.IO"],
     description:
-      "Mat3my — complete full-stack restaurant management system: QR table ordering with per-item ingredient customization, realtime kitchen display with wait timers, customer live tracking, cashier shifts and session invoices, daily accounts, inventory with recipe-based stock deduction, reports with CSV export, and per-user dashboard permissions.",
+      "Latest project — Mat3my, a complete full-stack restaurant system: each table has its own QR code and, once the session is opened, customers order from their phones through a menu in 5 languages with per-item ingredient customization. Orders go straight to a realtime Socket.IO kitchen display, customers track their order live, and the back office covers cashier invoices and shifts, day-by-day accounts, inventory with recipes, reports, and per-user section permissions.",
   },
   {
     name: "TaskFlow-jira",
@@ -149,7 +149,7 @@ const ARCHIVE = [
 /* Every public GitHub repository, strongest first.
    Shown in full on the Website mode Projects section. */
 const REPOS = [
-  { name: "mat3my", language: "TypeScript", updated: "Dec 2026", description: "Mat3my — full-stack restaurant management system: QR table ordering with ingredient customization, realtime kitchen, cashier shifts and invoices, daily accounts, inventory and recipes, reports — React, TypeScript, Node.js, PostgreSQL, Prisma, Socket.IO." },
+  { name: "mat3my", language: "TypeScript", updated: "Dec 2026", description: "Latest project — Mat3my, a complete full-stack restaurant system: table QR ordering from the customer's phone after the session opens, a menu in 5 languages with ingredient customization, realtime Socket.IO kitchen display and live customer tracking, cashier invoices and shifts, daily accounts, inventory with recipes, reports and per-user permissions — React, TypeScript, Tailwind CSS, Node.js, Express, PostgreSQL, Prisma, Socket.IO." },
   { name: "TaskFlow-jira", language: "TypeScript", updated: "Aug 2026", description: "Full-stack, real-time task & team management system (Jira-style) — boards, teams and progress tracking with Next.js and NestJS." },
   { name: "E-commerceApp-Nestjs", language: "TypeScript", updated: "Jan 2026", description: "Orderaty e-commerce platform backend — JWT auth, role-based access, Stripe payments, AWS S3 storage and Redis caching in a modular NestJS architecture." },
   { name: "socialApp", language: "TypeScript", updated: "Nov 2025", description: "Social networking platform — accounts, posts, likes, comments and live interaction, with GraphQL and Socket.IO real-time features." },
